@@ -2,10 +2,10 @@
 
 Aplikacja mobilna (Android i iOS) do codziennych celów. Każde zaliczenie podnosi wynik o 1%, każde pominięcie obniża go o 1%, a przerwa nigdy nie zeruje postępu.
 
-Projekt zespołu Gr52 (PJATK Gdańsk, semestr 5 SN): Budowa i integracja systemów (aplikacja) oraz Interakcja człowiek–komputer (prototyp w Figmie).
+Projekt zespołu Gr52 (PJATK Gdańsk, semestr 5 SN): **BYT** – działająca aplikacja (KP v1, DZW v2.1, SWS v2.1, WPP v2.1, R05 v2) oraz **ICK** – prototyp w Figmie.
 
 - Prototyp: Figma „1% – SIT1% ekrany aplikacji” – https://www.figma.com/design/aOzk9PWbPqPTUmevzTJpTs
-- Dokumentacja: DZW, SWS, WPP (BIS) oraz karty zajęć ICK 02–06 (wspólny folder na Dysku Google)
+- Wymagania: SWS v2.1 (identyfikatory F01–F20, NF01–NF13, I01–I04); w razie sprzeczności SWS ma pierwszeństwo przed README
 
 ---
 
@@ -13,165 +13,176 @@ Projekt zespołu Gr52 (PJATK Gdańsk, semestr 5 SN): Budowa i integracja system�
 
 | Warstwa | Technologia |
 |---|---|
-| Aplikacja | React Native + Expo (SDK aktualne w chwili startu), TypeScript |
-| Nawigacja | Expo Router (zakładki: Start, Cele, Statystyki, Profil) |
-| Backend | Supabase: Auth (e-mail + hasło), Postgres, Row Level Security |
-| Powiadomienia | `expo-notifications` – lokalne, planowane na telefonie |
-| Stan i dane | TanStack Query (cache, ponawianie zapisu) |
-| Testy | Jest + `@testing-library/react-native` |
-| Jakość | ESLint, Prettier, `tsc --noEmit` |
+| Aplikacja | React Native + Expo SDK 52+, TypeScript (`strict`) |
+| Nawigacja | Expo Router – 4 zakładki: Start, Cele, Statystyki, Profil |
+| Backend | Supabase (region UE): Auth e-mail + hasło, PostgreSQL z RLS, Edge Function `delete-account` |
+| Dane | `@supabase/supabase-js`, TanStack Query (optymistyczne mutacje, limit 10 s) |
+| Powiadomienia | `expo-notifications` przez adapter `NotificationService`, mapa `goalId → notificationId` w AsyncStorage |
+| Testy | Jest + React Native Testing Library (`src/domain` ≥ 80% linii) |
+| Jakość | ESLint, Prettier, `tsc --noEmit`, GitHub Actions |
+| Build | EAS Build → APK (Android); iOS w Expo Go / symulatorze (K-08) |
 
 ---
 
 ## Uruchomienie
 
-Wymagania: Node.js LTS, npm, aplikacja **Expo Go** na telefonie albo emulator Android / symulator iOS, konto Supabase.
+Wymagania: Node.js LTS, npm, Expo Go na telefonie albo emulator Androida, Supabase CLI.
 
 ```bash
 git clone <adres-repozytorium>
 cd sit1
 npm install
-cp .env.example .env        # uzupełnij klucze Supabase
+cp .env.example .env        # uzupełnij klucze Supabase (sit1-dev)
+npx supabase db push        # migracje z supabase/migrations
 npx expo start              # zeskanuj kod QR w Expo Go
 ```
 
-Plik `.env` (nie commitujemy go):
+Plik `.env` (nie trafia do repozytorium):
 
 ```
 EXPO_PUBLIC_SUPABASE_URL=https://<projekt>.supabase.co
 EXPO_PUBLIC_SUPABASE_ANON_KEY=<anon key>
 ```
 
-Przydatne polecenia:
+Klucz serwisowy Supabase jest tylko w sekretach Edge Function, nigdy w aplikacji.
 
 | Polecenie | Co robi |
 |---|---|
 | `npm run lint` | ESLint |
 | `npm run typecheck` | sprawdzenie typów |
-| `npm test` | testy jednostkowe (reguły wskaźnika i Kolorów) |
-| `npx supabase db push` | wgranie migracji z `supabase/migrations` |
+| `npm test` | testy jednostkowe (domena) |
+| `npm run seed` | konto demonstracyjne w stanie A (dane poniżej) na `sit1-dev` |
+| `eas build -p android --profile preview` | APK do testów |
 
 ---
 
 ## Struktura katalogów
 
+Numery w nawiasach to ekrany Hi-Fi z Figmy.
+
 ```
-app/                      ekrany (Expo Router)
-  (auth)/                 01 Powitanie, 02 Logowanie, 03 Rejestracja, 04 Jak to działa, 05 Zgoda na powiadomienia
-  (tabs)/index.tsx        06/07 Start
-  (tabs)/goals.tsx        11 Cele
-  (tabs)/stats.tsx        12 Statystyki
-  (tabs)/profile.tsx      15 Profil i ustawienia
-  goal/[id].tsx           09 Szczegóły celu
-  goal/new.tsx            10 Nowy cel (arkusz)
-  history.tsx             13 Historia: kalendarz
-  help.tsx                17 Jak działa wskaźnik
+app/
+  (auth)/welcome.tsx       01 Powitanie, 04 Jak to działa
+  (auth)/login.tsx         02 Logowanie (e-mail + hasło)
+  (auth)/register.tsx      03 Rejestracja (e-mail, hasło, klauzula RODO – jeden krok)
+  (tabs)/index.tsx         06–08 Start: wskaźnik ogólny, Kolory, lista „Dzisiaj” z „Zalicz”
+  (tabs)/goals.tsx         11 Cele: lista z menu (edycja, przypomnienie, statystyki, usunięcie)
+  (tabs)/stats.tsx         12 Statystyki: tydzień / miesiąc / rok
+  (tabs)/profile.tsx       15 Profil: e-mail, powiadomienia, pomoc, wyloguj, usuń konto
+  goal/new.tsx             10 Nowy cel
+  goal/[id]/index.tsx      09 Szczegóły celu
+  goal/[id]/edit.tsx       10c Edycja celu
+  history.tsx              13 Historia: kalendarz ✓ / ✕
+  help.tsx                 16 Jak działa wskaźnik
 src/
-  domain/                 czysta logika bez Reacta: wskaźnik, Kolory, doba, zaokrąglenia
-  data/                   klient Supabase, zapytania, mutacje
-  notifications/          planowanie i anulowanie przypomnień
-  components/             Przycisk, Wiersz celu, Chip, Arkusz, Pasek zakładek…
-  theme/                  tokeny z systemu wizualnego v2 (kolory, typografia, odstępy)
-supabase/migrations/      schemat bazy i polityki RLS
-__tests__/                testy domeny
+  domain/                  czyste funkcje TS, zero importów RN i Supabase
+  logic/                   hooki koordynujące
+  data/                    repozytoria supabase-js, TanStack Query, NotificationService
+  ui/                      komponenty, ThemeContext, strings.pl.ts (słownik NF12)
+supabase/migrations/       schemat, RLS, wyzwalacze, funkcje get_goals_summary / get_daily_done_days
+supabase/functions/delete-account/
+__tests__/
 ```
 
-Numery ekranów są takie same jak w Figmie (Hi-Fi 01–17). Ramki Lo-Fi mają prefiks `LF-` i nie trafiają do kodu.
+Ekrany 05 (zgoda) i 14 (powiadomienie) obsługuje system. Ekran 17 to tylko symulacja ustawień telefonu w prototypie.
 
 ---
 
-## Reguły domeny (źródło prawdy)
+## Reguły domeny
 
-Te same reguły są w kartach ICK (zajęcia 3, karta 8). Kod musi się z nimi zgadzać co do znaku.
+Kod musi się zgadzać z SWS v2.1 i kartami ICK co do znaku.
 
-### Doba
-- Doba liczy się według **strefy czasowej telefonu**, od 00:00 do 23:59. Strefę zapisujemy w profilu.
-- Każdy cel można zaliczyć **raz na dobę**. Ponowne dotknięcie nie dodaje punktów.
-- Po północy każdy aktywny cel bez zaliczenia z minionej doby dostaje wpis **„Pominięte”**.
-- Cofnąć można **tylko dzisiejsze** zaliczenie, do 23:59. Wpisy z poprzednich dni są zamknięte.
-- **Otwarte:** czy dzień utworzenia celu liczy się jako pominięcie, jeśli tego dnia cel nie zostanie zaliczony. Dane testowe zakładają, że tak.
+### Doba i wpisy
+- Doba według **strefy czasowej telefonu**, od 00:00 do 23:59.
+- Cel można zaliczyć **raz na dobę** (`UNIQUE(goal_id, day)`, ponowny zapis zwraca 409 i jest traktowany jako sukces).
+- Dla każdej zakończonej doby bez zaliczenia aplikacja dopisuje wpis `missed` (batch `INSERT … ON CONFLICT DO NOTHING`, K-07).
+- **Dzień utworzenia celu nie jest liczony jako pominięcie** – pominięcia od dnia następnego.
+- Cofnąć można tylko dzisiejszy wpis `done` („Cofnij wykonanie”, arkusz z nazwą celu).
+- Usunięcie celu kasuje jego wpisy (kaskada) i anuluje przypomnienie.
 
-### Wskaźnik ogólny („jeden wór”)
+### Wskaźnik celu i wskaźnik ogólny
 ```
-W = liczba wszystkich zaliczeń (wszystkie cele)
-P = liczba wszystkich pominięć (wszystkie cele)
-wskaźnik ogólny = 100 × 1,01^W × 0,99^P
+wskaźnik celu    = 100 × 1,01^w × 0,99^p     (w, p – wpisy tego celu)
+wskaźnik ogólny  = 100 × 1,01^W × 0,99^P     (W, P – wpisy wszystkich celów, „jeden wór”, K-01)
 ```
-- Konto startuje od 100,0 pkt.
-- **Dodanie celu nie zmienia wyniku.**
-- Każdy cel ma też własny wskaźnik liczony tym samym wzorem tylko z jego wpisów (ekran 09).
+- Nowe konto: 100,0 pkt. **Dodanie celu nie zmienia wskaźnika ogólnego.**
 - Wynik nigdy nie spada do zera.
 
-### Kolory (nasycenie interfejsu, 0–100%)
-- Dzień z **co najmniej jednym** zaliczeniem: **+5 p.p.**, naliczane raz na dobę przy pierwszym zaliczeniu.
-- Dzień **bez żadnego** zaliczenia: **−3 p.p.**, naliczane po północy.
-- Nigdy poniżej **połowy najwyższego osiągniętego poziomu**, nigdy powyżej 100%.
-- Cofnięcie jedynego zaliczenia dnia cofa też +5 p.p.
+### Kolory (S, 0–100%)
+- Doba z co najmniej jednym `done`: **+5 p.p.** (raz na dobę).
+- Zakończona doba bez żadnego `done`, w której istniał cel utworzony wcześniej: **−3 p.p.** (K-09).
+- Nigdy poniżej **50% S_max**, nigdy powyżej 100%.
 
-### Zaokrąglenia i wyświetlanie
-- Przechowujemy pełną wartość, pokazujemy **jedno miejsce po przecinku** („111,5 pkt”).
-- Zmianę liczymy z **pokazanych** wartości: `round1(po) − round1(przed)`. Dzięki temu nie pojawia się „+1,1” obok 108,3 → 109,3.
-- Zmiany pokazujemy w **pkt**. Znak % zostaje tylko dla Kolorów.
+### Wyświetlanie
+- Pełna wartość w obliczeniach, na ekranie jedno miejsce po przecinku („111,5 pkt”).
+- Zmiana = różnica **wyświetlanych** wartości (`round1(po) − round1(przed)`), podawana w pkt. Znak % tylko dla Kolorów.
 
-### Walidacja celu
-- Nazwa: 1–50 znaków (wymagana).
-- Opis: do 300 znaków (opcjonalny).
-- Przypomnienie: godzina albo brak. Brak zgody na powiadomienia nie blokuje zapisu celu.
+### Walidacja
+- Nazwa celu 1–50 znaków po `btrim`, opis do 300, godzina `GG:MM` albo brak.
+- Hasło co najmniej 8 znaków. Brak zgody na powiadomienia nie blokuje zapisu celu.
+
+### Słownik etykiet (`strings.pl.ts`, NF12)
+„Zalicz” · „Zaliczone dziś” · „Do wykonania dziś” · „Cofnij wykonanie” · „Dodaj cel” · „Zapisz cel” / „Zapisz zmiany” · „Usuń cel” · „Usuń konto” · „Spróbuj ponownie” · „Wyloguj się” · „Wskaźnik celu” · „Wskaźnik ogólny” · „Kolory”
+
+### Poza zakresem v1.0 (SWS WO05)
+Face ID, pole „Imię”, kolor celu, częstotliwości inne niż codzienna, wyszukiwarka, akcje w tle na ekranie blokady, tryb offline z kolejką zapisów.
 
 ---
 
-## Model danych (Supabase)
+## Model danych
+
+Pełny schemat: `BYT_Gr52_SIT1_diagramy_v2.1.zip` → `ERD_SIT1_v2.sql`.
 
 ```sql
-profiles  (id uuid PK = auth.users.id, display_name text, timezone text,
-           created_at timestamptz)
-goals     (id uuid PK, user_id uuid FK, name varchar(50) not null,
-           description varchar(300), color text, reminder_time time null,
-           created_at timestamptz, archived_at timestamptz null)
-entries   (id uuid PK, goal_id uuid FK, user_id uuid FK,
-           local_date date not null, status text check (status in ('done','skipped')),
-           created_at timestamptz,
-           unique (goal_id, local_date))
+public.goals   (id uuid PK, user_id uuid FK → auth.users ON DELETE CASCADE,
+                name text CHECK (char_length(btrim(name)) BETWEEN 1 AND 50),
+                description text NULL CHECK (char_length(description) <= 300),
+                reminder_time time NULL, created_on date, created_at timestamptz,
+                UNIQUE (id, user_id))
+public.entries (id uuid PK, goal_id uuid, user_id uuid,
+                day date, type entry_type ('done' | 'missed'), created_at timestamptz,
+                UNIQUE (goal_id, day),
+                FK (goal_id, user_id) → goals(id, user_id) ON DELETE CASCADE)
 ```
 
-- Wskaźnika i Kolorów **nie przechowujemy**. Liczymy je z `entries` w `src/domain`, więc zawsze wychodzą tak samo.
-- `unique (goal_id, local_date)` pilnuje zasady „raz na dobę” po stronie bazy.
-- RLS: użytkownik widzi i zmienia wyłącznie wiersze, w których `user_id = auth.uid()`.
-- Cofnięcie usuwa wpis `done` tylko wtedy, gdy `local_date` to dzisiejsza data w strefie użytkownika.
+- RLS: `user_id = auth.uid()` dla odczytu i zapisu.
+- Wskaźników i Kolorów **nie przechowujemy** – liczy je `src/domain` z liczników zwracanych przez `get_goals_summary(p_today)` i `get_daily_done_days()`.
 
 ---
 
-## Dane testowe (zgodne z Figmą i scenariuszami S1–S5)
+## Dane testowe (seed, zgodne z Figmą i scenariuszami S1–S5)
 
-Konto: Ola Nowak, `ola@przyklad.test`, konto od 14.10.2026.
+Konto Ola, `ola@przyklad.test`, od 14.10.2026. Cele: **ES** Nauka hiszpańskiego (od 14.10), **TR** Trening siłowy (od 16.10), **CZ** Czytanie 20 stron (od 19.10), **ME** Medytacja 10 min (od 23.10). Doby bez żadnego zaliczenia: 17.10 i 21.10.
 
-| Stan | Data | Oczekiwany wynik |
+| Stan | Moment | Oczekiwany wynik |
 |---|---|---|
-| 0 | 14.10.2026, nowe konto | 100,0 pkt, Kolory 0% |
-| A | 25.10.2026, zaliczone 2 z 4 | 111,5 pkt (+2,2 pkt dziś), Kolory 44%; ES 108,3, CZ 105,1, TR 98,0, ME 100,0 |
-| A + S2 | zaliczony Trening | 112,6 pkt, Kolory 44% |
-| A + S5 | cofnięte Czytanie | 110,4 pkt, CZ 104,1, Kolory 44% |
-| 25.10 4 z 4 | komplet | 113,7 pkt |
-| C | 29.10.2026, po 3 dniach bez zaliczeń | 100,8 pkt, ES 105,0, Kolory 35% (minimum 22%) |
+| 0 | 14.10, nowe konto | 100,0 pkt, Kolory 0% |
+| A0 | 25.10 rano, nic nie zaliczone | ogólny 109,3 pkt (W 18, P 9), Kolory 39%, ES 107,2 |
+| A0 + ES | pierwsze zaliczenie dnia (T05-01) | ES 108,3, ogólny 110,4, Kolory 44% |
+| A | 25.10, zaliczone 2 z 4 | ogólny 111,5 (+2,2 pkt dziś), Kolory 44%; ES 108,3, CZ 105,1, TR 98,0, ME 100,0 |
+| A + S2 | zaliczony TR | TR 99,0, ogólny 112,6, Kolory 44% |
+| A + S5 | cofnięte CZ | CZ 104,1, ogólny 110,4, Kolory 44% |
+| 25.10 4 z 4 | komplet | ogólny 113,7 |
+| C | 29.10, po 3 dobach bez zaliczeń | ogólny 100,8, ES 105,0, Kolory 35% (minimum 22%) |
 
-Te liczby są gotowymi przypadkami testowymi dla `src/domain` (np. `indicator(20, 9) → 111,5`).
+Te liczby są gotowymi przypadkami testowymi dla `src/domain`.
 
 ---
 
 ## Zasady pracy
 
-- Gałęzie: `main` (działa zawsze), `feature/<krótka-nazwa>`. Zmiany wchodzą przez pull request z jedną recenzją.
-- Commity po polsku, w trybie rozkazującym: „Dodaj arkusz cofnięcia zaliczenia”.
+- `main` zawsze działa; gałęzie `feature/<nazwa>`; PR z jedną recenzją (zastępca obszaru, WPP tab. 15).
+- Conventional Commits, tagi SemVer, `CHANGELOG.md`.
 - Przed PR: `npm run lint && npm run typecheck && npm test`.
-- Tokeny wizualne bierzemy tylko z `src/theme`, nie wpisujemy kolorów ani rozmiarów ręcznie w ekranach.
+- Etykiety tylko ze `strings.pl.ts`, kolory i rozmiary tylko z `ThemeContext` (system wizualny v2 z ICK zajęcia 5).
 
-## Zespół
+## Zespół (obszary w kodzie, WPP v2.1)
 
-| Osoba | Obszar |
-|---|---|
-| Krzysztof Lipiec | koordynacja, dokumentacja, audyt |
-| Filip Szlagowski | przepływy, system wizualny (`src/theme`, komponenty) |
-| Oskar Bielecki | badania użytkowników, testy |
-| Artur Szczepaniak | scenariusze, ekrany i prototyp |
+| Osoba | Obszar | Zastępstwo |
+|---|---|---|
+| Krzysztof Lipiec | koordynacja, Supabase: migracje, RLS, Auth, Edge Function, repozytoria danych | Oskar Bielecki |
+| Oskar Bielecki | `src/domain` i testy jednostkowe, kontrakty API, test użyteczności | Krzysztof Lipiec |
+| Filip Szlagowski | `app/`, `src/ui`, ThemeContext, komponenty | Artur Szczepaniak |
+| Artur Szczepaniak | NotificationService, EAS Build, testy TF01–TF13, README; pomoc przy ekranach z Hi-Fi | Filip Szlagowski |
 
-Szczegółowy plan prac jest w [ROADMAP.md](ROADMAP.md).
+Plan prac: [ROADMAP.md](ROADMAP.md).
