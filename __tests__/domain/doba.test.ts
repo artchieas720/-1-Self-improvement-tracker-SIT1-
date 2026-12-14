@@ -9,15 +9,8 @@ describe('dodajDni', () => {
   });
 });
 
+// Strefę Europe/Warsaw ustawia jest.global-setup.js.
 describe('dobaLokalna – strefa telefonu, zmiana czasu 25.10.2026 (R10, R13)', () => {
-  const tz = process.env.TZ;
-  beforeAll(() => {
-    process.env.TZ = 'Europe/Warsaw';
-  });
-  afterAll(() => {
-    process.env.TZ = tz;
-  });
-
   it('00:30 czasu letniego to już nowa doba, choć w UTC jest poprzedni dzień', () => {
     expect(dobaLokalna(new Date('2026-10-24T22:30:00Z'))).toBe('2026-10-25');
   });

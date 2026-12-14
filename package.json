@@ -40,6 +40,7 @@
   "private": true,
   "jest": {
     "preset": "jest-expo",
+    "globalSetup": "./jest.global-setup.js",
     "testMatch": [
       "**/__tests__/**/*.test.[jt]s?(x)"
     ],
