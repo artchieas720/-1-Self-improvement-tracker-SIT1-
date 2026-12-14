@@ -1,9 +1,6 @@
-import { Text, View } from 'react-native';
+import { S } from '@/ui/strings.pl';
+import { Placeholder } from '@/ui/components/Placeholder';
 
 export default function CeleScreen() {
-  return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <Text>Cele</Text>
-    </View>
-  );
+  return <Placeholder title={S.TAB_GOALS} />;
 }
