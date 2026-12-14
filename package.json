@@ -32,7 +32,21 @@
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "lint": "expo lint",
+    "typecheck": "tsc --noEmit",
+    "test": "jest"
   },
-  "private": true
+  "private": true,
+  "jest": {
+    "preset": "jest-expo",
+    "collectCoverageFrom": [
+      "src/domain/**/*.ts"
+    ],
+    "coverageThreshold": {
+      "./src/domain/": {
+        "lines": 80
+      }
+    }
+  }
 }
