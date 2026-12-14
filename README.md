@@ -161,7 +161,7 @@ Konto Ola, `ola@przyklad.test`, od 14.10.2026. Cele: **ES** Nauka hiszpańskiego
 | A0 + ES | pierwsze zaliczenie dnia (T05-01) | ES 108,3, ogólny 110,4, Kolory 44% |
 | A | 25.10, zaliczone 2 z 4 | ogólny 111,5 (+2,2 pkt dziś), Kolory 44%; ES 108,3, CZ 105,1, TR 98,0, ME 100,0 |
 | A + S2 | zaliczony TR | TR 99,0, ogólny 112,6, Kolory 44% |
-| A + S5 | cofnięte CZ | CZ 104,1, ogólny 110,4, Kolory 44% |
+| A + S5 | cofnięte CZ | CZ 104,0 (100 × 1,01⁵ × 0,99 = 104,04999…), ogólny 110,4, Kolory 44% |
 | 25.10 4 z 4 | komplet | ogólny 113,7 |
 | C | 29.10, po 3 dobach bez zaliczeń | ogólny 100,8, ES 105,0, Kolory 35% (minimum 22%) |
 

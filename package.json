@@ -40,6 +40,9 @@
   "private": true,
   "jest": {
     "preset": "jest-expo",
+    "testMatch": [
+      "**/__tests__/**/*.test.[jt]s?(x)"
+    ],
     "collectCoverageFrom": [
       "src/domain/**/*.ts"
     ],
