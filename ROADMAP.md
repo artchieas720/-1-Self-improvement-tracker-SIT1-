@@ -1,6 +1,6 @@
 # Roadmapa „1%” (SIT1%)
 
-Stan na 13.12.2026. Kod jeszcze nie istnieje (Sprint 1 bez przyrostu, M1 z 06.12 niespełniony – karta BYT 05), więc terminy z WPP v2.1 przesuwamy tak, żeby zdążyć na odbiór BYT 17.01.2027. Oddanie ICK (Figma, 2 linki, PDF do 10 plansz) jest 15.01.2027 do 23:59.
+Stan na 14.12.2026 (Sprint A w toku). Sprint 1 nie dał przyrostu kodu (M1 z 06.12 niespełniony – karta BYT 05), więc terminy z WPP v2.1 przesuwamy tak, żeby zdążyć na odbiór BYT 17.01.2027. Oddanie ICK (Figma, 2 linki, PDF do 10 plansz) jest 15.01.2027 do 23:59.
 
 Zakres v1.0 to wymagania **M** z SWS v2.1. Wymagania S (F15 wykres, F17 kalendarz) robimy, jeśli starczy czasu; C (F03 reset hasła) dopiero na końcu.
 
@@ -26,14 +26,16 @@ Legenda: ☐ do zrobienia · ◐ w toku · ☑ gotowe
 
 ## Sprint A – fundament (14–20.12)
 
-- ☐ Repozytorium GitHub, ochrona `main`, GitHub Actions (`lint`, `typecheck`, `test`) (Krzysztof) – PB01
-- ☐ Projekt Expo SDK 52+, TypeScript strict, Expo Router z 4 zakładkami (Filip) – PB01
-- ☐ Supabase `sit1-dev` i `sit1-prod` w UE; migracje z `ERD_SIT1_v2.sql`, RLS, wyzwalacze, `get_goals_summary` (Krzysztof) – PB03
-- ☐ `src/domain`: `wskaznikCelu`, `wskaznikOgolny(W, P)`, `nasycenie`, `brakujaceDoby`, `round1`, `delta` + testy na danych A0 / A / C z README (Oskar) – PB11, PB13
-- ☐ `strings.pl.ts` i ThemeContext z tokenami v2 (Filip) – PB14, PB20
-- ☐ Rejestracja z klauzulą RODO, logowanie, sesja w AsyncStorage, wylogowanie (Krzysztof, Artur) – PB04, PB05
+- ◐ Repozytorium GitHub, ochrona `main`, GitHub Actions (`lint`, `typecheck`, `test`) (Krzysztof) – PB01 · CI gotowe (`.github/workflows/ci.yml`); ochronę `main` włącza właściciel repo
+- ☑ Projekt Expo SDK 52+, TypeScript strict, Expo Router z 4 zakładkami (Filip) – PB01 · Expo SDK 58
+- ◐ Supabase `sit1-dev` i `sit1-prod` w UE; migracje z `ERD_SIT1_v2.sql`, RLS, wyzwalacze, `get_goals_summary` (Krzysztof) – PB03 · migracja gotowa i sprawdzona; projektów w panelu jeszcze nie ma
+- ☑ `src/domain`: `wskaznikCelu`, `wskaznikOgolny(W, P)`, `nasycenie`, `brakujaceDoby`, `round1`, `delta` + testy na danych A0 / A / C z README (Oskar) – PB11, PB13
+- ☑ `strings.pl.ts` i ThemeContext z tokenami v2 (Filip) – PB14, PB20
+- ◐ Rejestracja z klauzulą RODO, logowanie, sesja w AsyncStorage, wylogowanie (Krzysztof, Artur) – PB04, PB05 · kod gotowy, sprawdzony w symulatorze iOS; czeka na `sit1-dev` i test na Androidzie
 
 **Gotowe, gdy:** logowanie działa na telefonie z Androidem, a `npm test` liczy 109,3 / 111,5 / 113,7 / 100,8 pkt i Kolory 39% / 44% / 35%.
+
+Stan 14.12: `npm test` liczy wszystkie wartości z README. Brakuje projektów `sit1-dev`/`sit1-prod` i próby logowania na Androidzie. W stanie A+S5 CZ ma 104,0, nie 104,1 – README jest już poprawione, Figmę (ICK) trzeba jeszcze poprawić.
 
 ## Sprint B – rdzeń (21.12–3.01)
 

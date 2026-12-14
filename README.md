@@ -13,7 +13,7 @@ Projekt zespołu Gr52 (PJATK Gdańsk, semestr 5 SN): **BYT** – działająca ap
 
 | Warstwa | Technologia |
 |---|---|
-| Aplikacja | React Native + Expo SDK 52+, TypeScript (`strict`) |
+| Aplikacja | React Native 0.88 + Expo SDK 58 (wymóg SWS: 52+), TypeScript (`strict`) |
 | Nawigacja | Expo Router – 4 zakładki: Start, Cele, Statystyki, Profil |
 | Backend | Supabase (region UE): Auth e-mail + hasło, PostgreSQL z RLS, Edge Function `delete-account` |
 | Dane | `@supabase/supabase-js`, TanStack Query (optymistyczne mutacje, limit 10 s) |
@@ -33,6 +33,7 @@ git clone <adres-repozytorium>
 cd sit1
 npm install
 cp .env.example .env        # uzupełnij klucze Supabase (sit1-dev)
+npx supabase link --project-ref <ref sit1-dev>   # raz, potrzebne hasło bazy
 npx supabase db push        # migracje z supabase/migrations
 npx expo start              # zeskanuj kod QR w Expo Go
 ```
@@ -46,12 +47,14 @@ EXPO_PUBLIC_SUPABASE_ANON_KEY=<anon key>
 
 Klucz serwisowy Supabase jest tylko w sekretach Edge Function, nigdy w aplikacji.
 
+Ustawienia projektów `sit1-dev` i `sit1-prod` w panelu Supabase (raz, przy zakładaniu): region UE, np. `eu-central-1` (ŚD04); Authentication → Email → **Confirm email = OFF** (K-06) i minimalna długość hasła 8 (F01). Lokalnie to samo ustawia `supabase/config.jsonc`.
+
 | Polecenie | Co robi |
 |---|---|
 | `npm run lint` | ESLint |
 | `npm run typecheck` | sprawdzenie typów |
 | `npm test` | testy jednostkowe (domena) |
-| `npm run seed` | konto demonstracyjne w stanie A (dane poniżej) na `sit1-dev` |
+| `npm run seed` | konto demonstracyjne w stanie A (dane poniżej) na `sit1-dev` – *jeszcze nie ma (Sprint B)* |
 | `eas build -p android --profile preview` | APK do testów |
 
 ---
