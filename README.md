@@ -54,7 +54,7 @@ Ustawienia projektów `sit1-dev` i `sit1-prod` w panelu Supabase (raz, przy zak�
 | `npm run lint` | ESLint |
 | `npm run typecheck` | sprawdzenie typów |
 | `npm test` | testy jednostkowe (domena) |
-| `npm run seed` | konto demonstracyjne w stanie A (dane poniżej) na `sit1-dev` – *jeszcze nie ma (Sprint B)* |
+| `npm run seed` | konto demonstracyjne w stanie A (dane poniżej) na `sit1-dev`; najpierw załóż w aplikacji konto `ola@przyklad.test`. Kasuje cele Oli i tworzy je od nowa, z datami liczonymi od dziś |
 | `eas build -p android --profile preview` | APK do testów |
 
 ---
@@ -149,7 +149,8 @@ public.entries (id uuid PK, goal_id uuid, user_id uuid,
 ```
 
 - RLS: `user_id = auth.uid()` dla odczytu i zapisu.
-- Wskaźników i Kolorów **nie przechowujemy** – liczy je `src/domain` z liczników zwracanych przez `get_goals_summary(p_today)` i `get_daily_done_days()`.
+- Wskaźników i Kolorów **nie przechowujemy** – liczy je `src/domain` z liczników zwracanych przez `get_goals_summary(p_today)` i `get_daily_done_days()`. `get_goals_summary` zwraca też `known_days` (daty wpisów) dla celów, którym brakuje pominięć; brakujące doby wyznacza `brakujaceDoby`.
+- Nowa tabela wymaga w migracji jawnego `GRANT … TO authenticated`; bez niego API zwraca 42501.
 
 ---
 

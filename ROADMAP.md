@@ -1,6 +1,6 @@
 # Roadmapa „1%” (SIT1%)
 
-Stan na 14.12.2026 (Sprint A w toku). Sprint 1 nie dał przyrostu kodu (M1 z 06.12 niespełniony – karta BYT 05), więc terminy z WPP v2.1 przesuwamy tak, żeby zdążyć na odbiór BYT 17.01.2027. Oddanie ICK (Figma, 2 linki, PDF do 10 plansz) jest 15.01.2027 do 23:59.
+Stan na 15.12.2026 (Sprint A zmergowany, Sprint B w kodzie). Sprint 1 nie dał przyrostu kodu (M1 z 06.12 niespełniony – karta BYT 05), więc terminy z WPP v2.1 przesuwamy tak, żeby zdążyć na odbiór BYT 17.01.2027. Oddanie ICK (Figma, 2 linki, PDF do 10 plansz) jest 15.01.2027 do 23:59.
 
 Zakres v1.0 to wymagania **M** z SWS v2.1. Wymagania S (F15 wykres, F17 kalendarz) robimy, jeśli starczy czasu; C (F03 reset hasła) dopiero na końcu.
 
@@ -28,25 +28,27 @@ Legenda: ☐ do zrobienia · ◐ w toku · ☑ gotowe
 
 - ◐ Repozytorium GitHub, ochrona `main`, GitHub Actions (`lint`, `typecheck`, `test`) (Krzysztof) – PB01 · CI gotowe (`.github/workflows/ci.yml`); ochronę `main` włącza właściciel repo
 - ☑ Projekt Expo SDK 52+, TypeScript strict, Expo Router z 4 zakładkami (Filip) – PB01 · Expo SDK 58
-- ◐ Supabase `sit1-dev` i `sit1-prod` w UE; migracje z `ERD_SIT1_v2.sql`, RLS, wyzwalacze, `get_goals_summary` (Krzysztof) – PB03 · migracja gotowa i sprawdzona; projektów w panelu jeszcze nie ma
+- ◐ Supabase `sit1-dev` i `sit1-prod` w UE; migracje z `ERD_SIT1_v2.sql`, RLS, wyzwalacze, `get_goals_summary` (Krzysztof) – PB03 · `sit1-dev` działa (eu-north-1); `sit1-prod` jeszcze nie ma
 - ☑ `src/domain`: `wskaznikCelu`, `wskaznikOgolny(W, P)`, `nasycenie`, `brakujaceDoby`, `round1`, `delta` + testy na danych A0 / A / C z README (Oskar) – PB11, PB13
 - ☑ `strings.pl.ts` i ThemeContext z tokenami v2 (Filip) – PB14, PB20
-- ◐ Rejestracja z klauzulą RODO, logowanie, sesja w AsyncStorage, wylogowanie (Krzysztof, Artur) – PB04, PB05 · kod gotowy, sprawdzony w symulatorze iOS; czeka na `sit1-dev` i test na Androidzie
+- ◐ Rejestracja z klauzulą RODO, logowanie, sesja w AsyncStorage, wylogowanie (Krzysztof, Artur) – PB04, PB05 · kod gotowy, sprawdzony w symulatorze iOS; czeka na test na Androidzie
 
 **Gotowe, gdy:** logowanie działa na telefonie z Androidem, a `npm test` liczy 109,3 / 111,5 / 113,7 / 100,8 pkt i Kolory 39% / 44% / 35%.
 
-Stan 14.12: `npm test` liczy wszystkie wartości z README. Brakuje projektów `sit1-dev`/`sit1-prod` i próby logowania na Androidzie. W stanie A+S5 CZ ma 104,0, nie 104,1 – README jest już poprawione, Figmę (ICK) trzeba jeszcze poprawić.
+Stan 15.12: `npm test` liczy wszystkie wartości z README. Brakuje projektu `sit1-prod` i próby logowania na Androidzie. W stanie A+S5 CZ ma 104,0, nie 104,1 – README jest już poprawione, Figmę (ICK) trzeba jeszcze poprawić.
 
 ## Sprint B – rdzeń (21.12–3.01)
 
-- ☐ Start (06–08): wskaźnik ogólny, chip Kolorów, lista „Dzisiaj” z „Zalicz”, stan pusty (Filip) – PB07
-- ☐ Nowy cel i edycja (10, 10a, 10c), walidacja, pytanie „Odrzucić nowy cel?” (10b) (Artur) – PB06, PB08
-- ☐ Zaliczenie optymistyczne z limitem 10 s, obsługą 409 i błędem sieci „Spróbuj ponownie” (07b, 07c) (Krzysztof, Oskar) – PB09, PB12
-- ☐ Cofnięcie dzisiejszego wpisu z arkuszem (07a) i blokada starszych (09a) (Oskar) – PB10
-- ☐ Naliczanie pominięć przy pobieraniu danych (bez dnia utworzenia celu) (Oskar) – PB13
-- ☐ Tło zależne od S (tryby S0 / S50 / S100) i kontrast ≥ 4,5:1 (Filip) – PB14, PB15
+- ☑ Start (06–08): wskaźnik ogólny, chip Kolorów, lista „Dzisiaj” z „Zalicz”, stan pusty (Filip) – PB07
+- ◐ Nowy cel i edycja (10, 10a, 10c), walidacja, pytanie „Odrzucić nowy cel?” (10b) (Artur) – PB06, PB08 · edycję otwiera dotknięcie celu na Starcie; powiadomienia i ekran „wyłączone w telefonie” (10c) w Sprincie C
+- ☑ Zaliczenie optymistyczne z limitem 10 s, obsługą 409 i błędem sieci „Spróbuj ponownie” (07b, 07c) (Krzysztof, Oskar) – PB09, PB12
+- ☑ Cofnięcie dzisiejszego wpisu z arkuszem (07a) i blokada starszych (09a) (Oskar) – PB10 · na Starcie; w szczegółach celu razem z ekranem 09 w Sprincie C
+- ☑ Naliczanie pominięć przy pobieraniu danych (bez dnia utworzenia celu) (Oskar) – PB13
+- ☑ Tło zależne od S (tryby S0 / S50 / S100) i kontrast ≥ 4,5:1 (Filip) – PB14, PB15
 
 **Gotowe, gdy:** S1, S2 i S5 przechodzą na telefonie, a liczby zgadzają się z tabelą danych testowych.
+
+Stan 15.12: S1, S2, S5 i stan C po 3 dobach przerwy przechodzą w symulatorze iOS na lokalnym serwerze z naszymi migracjami, z liczbami jak w README. Brakuje przejścia na telefonie z `sit1-dev`.
 
 ## Sprint C – komplet M (4–8.01)
 
