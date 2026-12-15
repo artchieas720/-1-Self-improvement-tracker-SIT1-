@@ -35,7 +35,8 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
-    "test": "jest"
+    "test": "jest",
+    "seed": "npx supabase db query --remote --file supabase/demo-ola.sql"
   },
   "private": true,
   "jest": {
