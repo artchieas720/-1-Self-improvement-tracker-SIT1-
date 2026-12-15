@@ -1,7 +1,9 @@
-import { createContext, type ReactNode, useContext } from 'react';
+import { createContext, type ReactNode, useContext, useMemo } from 'react';
+
+import { tloDlaKolorow } from './tlo';
 
 // System wizualny v2 (ICK zajęcia 5, karta 7, 13.12.2026). Kontrasty zmierzone w karcie.
-// shortcut: tło stałe dla S0; tryby S0/S50/S100 i gradient zależny od Kolorów dochodzą w Sprincie B (PB14).
+// error, success i link tylko na surface albo na tle S0 (ekrany auth): na tle S100 mają poniżej 4,5:1.
 export const theme = {
   color: {
     text: '#0B0B0F', // tekst/główny, 19,6:1 na #FFFFFF
@@ -11,7 +13,6 @@ export const theme = {
     primaryDisabled: '#D1D1D6',
     onPrimaryDisabled: '#8E8E93',
     surface: '#FFFFFF', // karty, arkusze, pola, pasek zakładek
-    background: '#EEEEF1', // tło strony w trybie S0
     error: '#C0263A',
     errorChipText: '#B42335',
     errorChipBg: '#FDECEE',
@@ -40,12 +41,25 @@ export const theme = {
   },
 } as const;
 
-export type Theme = typeof theme;
+/** Style tła strony dla danego poziomu Kolorów – do sceneStyle / contentStyle nawigatora. */
+function zTlem(kolory: number) {
+  const [od, doKoloru] = tloDlaKolorow(kolory);
+  return {
+    ...theme,
+    tlo: {
+      backgroundColor: od,
+      backgroundImage: `linear-gradient(160deg, ${od}, ${doKoloru})`,
+    },
+  };
+}
 
-const ThemeContext = createContext<Theme>(theme);
+export type Theme = ReturnType<typeof zTlem>;
 
-export function ThemeProvider({ children }: { children: ReactNode }) {
-  return <ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>;
+const ThemeContext = createContext<Theme>(zTlem(0));
+
+export function ThemeProvider({ kolory, children }: { kolory: number; children: ReactNode }) {
+  const value = useMemo(() => zTlem(kolory), [kolory]);
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
 export const useTheme = () => useContext(ThemeContext);

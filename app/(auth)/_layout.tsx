@@ -6,11 +6,9 @@ import { useTheme } from '@/ui/ThemeContext';
 export const unstable_settings = { anchor: 'welcome' };
 
 export default function AuthLayout() {
-  const { color } = useTheme();
+  const { tlo } = useTheme();
   return (
-    <Stack
-      screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.background } }}
-    >
+    <Stack screenOptions={{ headerShown: false, contentStyle: tlo }}>
       <Stack.Screen name="welcome" />
       <Stack.Screen name="login" />
       <Stack.Screen name="register" />
