@@ -47,6 +47,52 @@ export const S = {
     'Administratorem danych osobowych przetwarzanych w projekcie dydaktycznym „1%” (SIT1%) realizowanym w Polsko-Japońskiej Akademii Technik Komputerowych w Gdańsku jest zespół projektowy Grupy 52 (kontakt: przez repozytorium projektu / opiekuna przedmiotu). Przetwarzamy wyłącznie Twój adres e-mail oraz wprowadzone przez Ciebie dane o celach i historii ich wykonania w celu umożliwienia logowania i działania funkcji aplikacji (art. 6 ust. 1 lit. a i b RODO). Dane są przechowywane na serwerach usługi Supabase zlokalizowanych w Unii Europejskiej i chronione mechanizmem izolacji kont (Row Level Security). Nie przekazujemy danych podmiotom reklamowym ani nie stosujemy narzędzi śledzących. W każdej chwili masz prawo wglądu do swoich danych, ich modyfikacji oraz natychmiastowego, trwałego usunięcia konta wraz ze wszystkimi danymi bezpośrednio w aplikacji (Profil → Usuń konto). Po zakończeniu odbioru dydaktycznego projektu wszystkie konta testowe zostaną trwale usunięte.',
   PROFILE_EMAIL: 'Zalogowano jako',
 
+  // Start (F06, F09, F10, F14; ICK 06–08)
+  TODAY: 'Dzisiaj',
+  TODAY_COUNT: (zaliczone: number, wszystkie: number) => `${zaliczone} z ${wszystkie}`,
+  TODAY_CHANGE: (zmiana: string) => `${zmiana} dziś`,
+  EMPTY_TITLE: 'Nie masz jeszcze celów',
+  EMPTY_BODY:
+    'Zacznij od czegoś małego, 10 minut dziennie wystarczy. Pierwszy cel doda pierwsze kolory.',
+  ACTION_ADD_FIRST_GOAL: 'Dodaj pierwszy cel',
+  STATUS_SAVING: 'Zapisywanie…',
+  SAVED: (cel: string, zmiana: string) => `Zaliczono „${cel}” · ${zmiana}`,
+  UNDONE: (cel: string) => `Cofnięto wykonanie „${cel}”`,
+  ERROR_NOT_SAVED_NETWORK: 'Nie zapisano – brak połączenia',
+  ERROR_NOT_SAVED: 'Nie zapisano – coś poszło nie tak',
+  NOT_SAVED_BODY: (cel: string) => `„${cel}” czeka. Wskaźnik bez zmian.`,
+  STALE: (godzina: string) => `Brak połączenia. Dane z ${godzina}.`,
+  ERROR_LOAD: 'Nie udało się pobrać celów',
+  UNDO_TITLE: 'Cofnąć wykonanie?',
+  UNDO_BODY: 'Pozostałe zaliczenia dnia zostają. Cofnąć można tylko dzisiejszy wpis, do 23:59.',
+  ACTION_KEEP: 'Zostaw',
+  UNDO_CLOSED_TITLE: 'Tego wpisu nie można cofnąć',
+  UNDO_CLOSED_BODY:
+    'Ten dzień jest już zamknięty. Cofnąć można tylko dzisiejsze zaliczenie, do 23:59. Wpis i wynik celu zostają bez zmian.',
+  ACTION_UNDERSTOOD: 'Rozumiem',
+  DAY_DONE_TITLE: 'Dzień zaliczony!',
+  DAY_DONE_BODY: 'Gdy zrobisz przerwę, kolory zaczną powoli gasnąć, ale nie spadną poniżej połowy.',
+  ACTION_CLOSE: 'Zamknij',
+
+  // Formularz celu (F05, F07; ICK 10, 10a–10c)
+  NEW_GOAL_TITLE: 'Nowy cel',
+  EDIT_GOAL_TITLE: 'Edytuj cel',
+  FIELD_GOAL_NAME: 'Nazwa celu',
+  FIELD_GOAL_DESCRIPTION: 'Opis (opcjonalnie)',
+  FIELD_GOAL_REMINDER: 'Godzina przypomnienia (opcjonalnie)',
+  REMINDER_PLACEHOLDER: 'GG:MM',
+  NEW_GOAL_HINT:
+    'Cel startuje od 100 pkt. Każde zaliczenie dodaje 1%, a każde pominięcie odejmuje 1%.',
+  ACTION_SAVE_LOADING: 'Zapisywanie…',
+  ERROR_GOAL_NAME: 'Nazwa jest wymagana – wpisz od 1 do 50 znaków',
+  ERROR_GOAL_DESCRIPTION: 'Opis może mieć najwyżej 300 znaków',
+  ERROR_GOAL_REMINDER: 'Podaj godzinę w formacie GG:MM, np. 07:30',
+  DISCARD_NEW_TITLE: 'Odrzucić nowy cel?',
+  DISCARD_EDIT_TITLE: 'Odrzucić zmiany?',
+  DISCARD_BODY: 'Wpisane dane nie zostaną zapisane.',
+  ACTION_BACK_TO_EDIT: 'Wróć do edycji',
+  ACTION_DISCARD: 'Odrzuć',
+
   // Komunikaty błędów (F01, F02, I04)
   ERROR_EMAIL_INVALID: 'Podaj poprawny adres e-mail',
   ERROR_PASSWORD_SHORT: 'Hasło musi mieć co najmniej 8 znaków',

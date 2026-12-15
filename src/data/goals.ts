@@ -1,0 +1,81 @@
+// Kontrakty I02: odczyt agregujący, pominięcia, zapis i cofnięcie wykonania, zapis celu.
+import { supabase } from '@/data/supabase';
+import type { PolaCelu } from '@/domain/cel';
+import { brakujaceDoby, type Doba } from '@/domain/doba';
+import type { Cel, Postep } from '@/domain/postep';
+
+const DUPLIKAT = '23505';
+
+async function podsumowanie(dzis: Doba) {
+  const { data, error } = await supabase.rpc('get_goals_summary', { p_today: dzis });
+  if (error) throw error;
+  return data as (Cel & { known_days: Doba[] | null })[];
+}
+
+/** Odczyt postępu; przy okazji dopisuje pominięcia za zakończone doby (I02-F11, idempotentnie). */
+export async function pobierzPostep(userId: string, dzis: Doba): Promise<Postep> {
+  let cele = await podsumowanie(dzis);
+  const pominiecia = cele.flatMap((c) =>
+    c.known_days
+      ? brakujaceDoby(
+          c,
+          c.known_days.map((day) => ({ day })),
+          dzis,
+        ).map((day) => ({ goal_id: c.goal_id, user_id: userId, day, type: 'missed' }))
+      : [],
+  );
+  if (pominiecia.length > 0) {
+    const { error } = await supabase
+      .from('entries')
+      .upsert(pominiecia, { onConflict: 'goal_id,day', ignoreDuplicates: true });
+    if (error) throw error;
+    cele = await podsumowanie(dzis);
+  }
+  const { data, error } = await supabase.rpc('get_daily_done_days');
+  if (error) throw error;
+  return { cele, dniZWykonaniem: data as Doba[] };
+}
+
+/** I02-F09. Duplikat znaczy, że wcześniejsza próba dotarła do bazy, więc to sukces. */
+export async function zapiszWykonanie(userId: string, goalId: string, day: Doba) {
+  const { error } = await supabase
+    .from('entries')
+    .insert({ goal_id: goalId, user_id: userId, day, type: 'done' });
+  if (error && error.code !== DUPLIKAT) throw error;
+}
+
+/** I02-F10. */
+export async function cofnijWykonanie(goalId: string, day: Doba) {
+  const { error } = await supabase
+    .from('entries')
+    .delete()
+    .eq('goal_id', goalId)
+    .eq('day', day)
+    .eq('type', 'done');
+  if (error) throw error;
+}
+
+const kolumny = ({ name, description, reminder }: PolaCelu) => ({
+  name: name.trim(),
+  description: description.trim() || null,
+  reminder_time: reminder.trim() || null,
+});
+
+/** F05. Id nadaje formularz, więc ponowienie po utraconej odpowiedzi nie tworzy drugiego celu. */
+export async function dodajCel(userId: string, id: string, pola: PolaCelu, dzis: Doba) {
+  const { error } = await supabase
+    .from('goals')
+    .upsert({ id, user_id: userId, created_on: dzis, ...kolumny(pola) });
+  if (error) throw error;
+}
+
+/** F07. `single()` zgłasza błąd, gdy celu już nie ma (np. usunięty na drugim urządzeniu). */
+export async function zmienCel(id: string, pola: PolaCelu) {
+  const { error } = await supabase
+    .from('goals')
+    .update(kolumny(pola))
+    .eq('id', id)
+    .select('id')
+    .single();
+  if (error) throw error;
+}

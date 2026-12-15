@@ -1,16 +1,13 @@
-import { Redirect, router } from 'expo-router';
+import { router } from 'expo-router';
 import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useSession } from '@/logic/SessionContext';
 import { S } from '@/ui/strings.pl';
 import { useTheme } from '@/ui/ThemeContext';
 import { Button } from '@/ui/components/Button';
 
 export default function WelcomeScreen() {
   const { color, text, space, size } = useTheme();
-  // F02 kryt. 4: po wylogowaniu wracamy na logowanie, nie na ekran powitalny.
-  if (useSession().signedOut) return <Redirect href="/login" />;
   return (
     <SafeAreaView
       style={{ flex: 1, paddingHorizontal: size.screenMargin, justifyContent: 'center' }}

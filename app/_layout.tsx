@@ -1,16 +1,32 @@
+import { QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
+import type { ReactNode } from 'react';
 
+import { queryClient } from '@/data/queryClient';
+import { policz } from '@/domain/postep';
 import { SessionProvider, useSession } from '@/logic/SessionContext';
-import { ThemeProvider } from '@/ui/ThemeContext';
+import { usePostep } from '@/logic/usePostep';
+import { ThemeProvider, useTheme } from '@/ui/ThemeContext';
+
+/** Motyw bierze poziom Kolorów z postępu konta; bez danych albo bez sesji zostaje S0. */
+function MotywKonta({ children }: { children: ReactNode }) {
+  const { postep, dzis } = usePostep();
+  return (
+    <ThemeProvider kolory={postep ? policz(postep, dzis).kolory : 0}>{children}</ThemeProvider>
+  );
+}
 
 function RootStack() {
   const { session, loading } = useSession();
+  const { tlo } = useTheme();
   if (loading) return null; // sesja z AsyncStorage jeszcze nieodczytana – nie migamy ekranem logowania
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
+    <Stack screenOptions={{ headerShown: false, contentStyle: tlo }}>
       <Stack.Protected guard={!!session}>
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="goal/new" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="goal/[id]/edit" options={{ presentation: 'modal' }} />
       </Stack.Protected>
       <Stack.Protected guard={!session}>
         <Stack.Screen name="(auth)" />
@@ -21,10 +37,12 @@ function RootStack() {
 
 export default function RootLayout() {
   return (
-    <ThemeProvider>
+    <QueryClientProvider client={queryClient}>
       <SessionProvider>
-        <RootStack />
+        <MotywKonta>
+          <RootStack />
+        </MotywKonta>
       </SessionProvider>
-    </ThemeProvider>
+    </QueryClientProvider>
   );
 }

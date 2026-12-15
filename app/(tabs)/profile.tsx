@@ -15,16 +15,23 @@ export default function ProfilScreen() {
       <Text accessibilityRole="header" style={[text.h1, { color: color.text }]}>
         {S.TAB_PROFILE}
       </Text>
-      <View>
+      <View
+        style={{
+          backgroundColor: color.surface,
+          borderRadius: space.l,
+          padding: space.m,
+          gap: space.s,
+        }}
+      >
         <Text style={[text.caption, { color: color.textSecondary }]}>{S.PROFILE_EMAIL}</Text>
         <Text style={[text.body, { color: color.text }]}>{session?.user.email}</Text>
+        <Button
+          variant="text"
+          color={color.error}
+          title={S.ACTION_LOGOUT}
+          onPress={() => supabase.auth.signOut()}
+        />
       </View>
-      <Button
-        variant="text"
-        color={color.error}
-        title={S.ACTION_LOGOUT}
-        onPress={() => supabase.auth.signOut()}
-      />
     </SafeAreaView>
   );
 }

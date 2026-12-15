@@ -5,7 +5,9 @@ import { S } from '@/ui/strings.pl';
 export function isNetworkError(error: unknown): boolean {
   return (
     isAuthRetryableFetchError(error) ||
-    (error instanceof TypeError && error.message.includes('Network request failed'))
+    (error instanceof TypeError && error.message.includes('Network request failed')) ||
+    // zapytania do tabel: postgrest-js daje pusty kod, gdy odpowiedź w ogóle nie przyszła
+    (error as { code?: unknown } | null)?.code === ''
   );
 }
 

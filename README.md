@@ -34,7 +34,7 @@ cd sit1
 npm install
 cp .env.example .env        # uzupełnij klucze Supabase (sit1-dev)
 npx supabase link --project-ref <ref sit1-dev>   # raz, potrzebne hasło bazy
-npx supabase db push        # migracje z supabase/migrations
+npx supabase db push --remote   # migracje z supabase/migrations na sit1-dev
 npx expo start              # zeskanuj kod QR w Expo Go
 ```
 
@@ -54,7 +54,7 @@ Ustawienia projektów `sit1-dev` i `sit1-prod` w panelu Supabase (raz, przy zak�
 | `npm run lint` | ESLint |
 | `npm run typecheck` | sprawdzenie typów |
 | `npm test` | testy jednostkowe (domena) |
-| `npm run seed` | konto demonstracyjne w stanie A (dane poniżej) na `sit1-dev` – *jeszcze nie ma (Sprint B)* |
+| `npm run seed` | konto demonstracyjne w stanie A (dane poniżej) na `sit1-dev`; najpierw załóż w aplikacji konto `ola@przyklad.test`. Kasuje cele Oli i tworzy je od nowa, z datami liczonymi od dziś |
 | `eas build -p android --profile preview` | APK do testów |
 
 ---
@@ -149,7 +149,8 @@ public.entries (id uuid PK, goal_id uuid, user_id uuid,
 ```
 
 - RLS: `user_id = auth.uid()` dla odczytu i zapisu.
-- Wskaźników i Kolorów **nie przechowujemy** – liczy je `src/domain` z liczników zwracanych przez `get_goals_summary(p_today)` i `get_daily_done_days()`.
+- Wskaźników i Kolorów **nie przechowujemy** – liczy je `src/domain` z liczników zwracanych przez `get_goals_summary(p_today)` i `get_daily_done_days()`. `get_goals_summary` zwraca też `known_days` (daty wpisów) dla celów, którym brakuje pominięć; brakujące doby wyznacza `brakujaceDoby`.
+- Nowa tabela wymaga w migracji jawnego `GRANT … TO authenticated`; bez niego API zwraca 42501.
 
 ---
 
@@ -174,7 +175,7 @@ Te liczby są gotowymi przypadkami testowymi dla `src/domain`.
 
 ## Zasady pracy
 
-- `main` zawsze działa; gałęzie `feature/<nazwa>`; PR z jedną recenzją (zastępca obszaru, WPP tab. 15).
+- `main` zawsze działa; gałęzie `feature/<nazwa>` od `dev` i PR do `dev`, a po sprincie PR z `dev` do `main`; PR z jedną recenzją (zastępca obszaru, WPP tab. 15).
 - Conventional Commits, tagi SemVer, `CHANGELOG.md`.
 - Przed PR: `npm run lint && npm run typecheck && npm test`.
 - Etykiety tylko ze `strings.pl.ts`, kolory i rozmiary tylko z `ThemeContext` (system wizualny v2 z ICK zajęcia 5).
