@@ -34,7 +34,7 @@ cd sit1
 npm install
 cp .env.example .env        # uzupełnij klucze Supabase (sit1-dev)
 npx supabase link --project-ref <ref sit1-dev>   # raz, potrzebne hasło bazy
-npx supabase db push        # migracje z supabase/migrations
+npx supabase db push --remote   # migracje z supabase/migrations na sit1-dev
 npx expo start              # zeskanuj kod QR w Expo Go
 ```
 
@@ -174,7 +174,7 @@ Te liczby są gotowymi przypadkami testowymi dla `src/domain`.
 
 ## Zasady pracy
 
-- `main` zawsze działa; gałęzie `feature/<nazwa>`; PR z jedną recenzją (zastępca obszaru, WPP tab. 15).
+- `main` zawsze działa; gałęzie `feature/<nazwa>` od `dev` i PR do `dev`, a po sprincie PR z `dev` do `main`; PR z jedną recenzją (zastępca obszaru, WPP tab. 15).
 - Conventional Commits, tagi SemVer, `CHANGELOG.md`.
 - Przed PR: `npm run lint && npm run typecheck && npm test`.
 - Etykiety tylko ze `strings.pl.ts`, kolory i rozmiary tylko z `ThemeContext` (system wizualny v2 z ICK zajęcia 5).
