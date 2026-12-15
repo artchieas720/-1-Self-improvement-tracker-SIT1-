@@ -11,7 +11,16 @@ if (!url || !anonKey) {
   );
 }
 
+// Twardy limit 10 s na każde żądanie (I04 kryt. 2). Przerwane żądanie wygląda jak brak sieci.
+const fetchZLimitem: typeof fetch = (input, init) => {
+  if (init?.signal) return fetch(input, init);
+  const limit = new AbortController();
+  setTimeout(() => limit.abort(), 10_000);
+  return fetch(input, { ...init, signal: limit.signal });
+};
+
 export const supabase = createClient(url, anonKey, {
+  global: { fetch: fetchZLimitem },
   auth: {
     // F02: AsyncStorage zamiast expo-secure-store (limit 2048 B za mały na JWT).
     storage: AsyncStorage,

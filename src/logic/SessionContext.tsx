@@ -1,6 +1,7 @@
 import type { Session } from '@supabase/supabase-js';
 import { createContext, type ReactNode, useContext, useEffect, useState } from 'react';
 
+import { queryClient } from '@/data/queryClient';
 import { supabase } from '@/data/supabase';
 
 type SessionState = {
@@ -27,6 +28,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     // onAuthStateChange emituje INITIAL_SESSION z sesją odczytaną z AsyncStorage, a potem każdą zmianę.
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT') queryClient.clear(); // dane konta nie zostają w pamięci
       setState((prev) => ({
         session,
         loading: false,
