@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 
 import { queryClient } from '@/data/queryClient';
 import { policz } from '@/domain/postep';
+import { PrzypomnieniaProvider } from '@/logic/PrzypomnieniaContext';
 import { SessionProvider, useSession } from '@/logic/SessionContext';
 import { usePostep } from '@/logic/usePostep';
 import { ThemeProvider, useTheme } from '@/ui/ThemeContext';
@@ -26,7 +27,10 @@ function RootStack() {
       <Stack.Protected guard={!!session}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="goal/new" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="goal/[id]/index" />
         <Stack.Screen name="goal/[id]/edit" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="help" />
+        <Stack.Screen name="history" />
       </Stack.Protected>
       <Stack.Protected guard={!session}>
         <Stack.Screen name="(auth)" />
@@ -40,7 +44,9 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <SessionProvider>
         <MotywKonta>
-          <RootStack />
+          <PrzypomnieniaProvider>
+            <RootStack />
+          </PrzypomnieniaProvider>
         </MotywKonta>
       </SessionProvider>
     </QueryClientProvider>

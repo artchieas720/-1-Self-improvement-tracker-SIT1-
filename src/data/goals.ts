@@ -1,8 +1,10 @@
 // Kontrakty I02: odczyt agregujący, pominięcia, zapis i cofnięcie wykonania, zapis celu.
+import { zmierz } from '@/data/pomiar';
 import { supabase } from '@/data/supabase';
 import type { PolaCelu } from '@/domain/cel';
 import { brakujaceDoby, type Doba } from '@/domain/doba';
-import type { Cel, Postep } from '@/domain/postep';
+import type { LicznikiCelu } from '@/domain/okres';
+import type { Cel, Postep, Wpis } from '@/domain/postep';
 
 const DUPLIKAT = '23505';
 
@@ -12,9 +14,21 @@ async function podsumowanie(dzis: Doba) {
   return data as (Cel & { known_days: Doba[] | null })[];
 }
 
+async function dniZWykonaniem() {
+  const { data, error } = await supabase.rpc('get_daily_done_days');
+  if (error) throw error;
+  return data as Doba[];
+}
+
 /** Odczyt postępu; przy okazji dopisuje pominięcia za zakończone doby (I02-F11, idempotentnie). */
-export async function pobierzPostep(userId: string, dzis: Doba): Promise<Postep> {
-  let cele = await podsumowanie(dzis);
+export function pobierzPostep(userId: string, dzis: Doba): Promise<Postep> {
+  return zmierz('postęp', () => odczytajPostep(userId, dzis));
+}
+
+async function odczytajPostep(userId: string, dzis: Doba): Promise<Postep> {
+  // Pominięcia nie zmieniają dni z wykonaniem, więc oba odczyty idą naraz (NF07: jedno czekanie mniej).
+  const [pierwsze, dni] = await Promise.all([podsumowanie(dzis), dniZWykonaniem()]);
+  let cele = pierwsze;
   const pominiecia = cele.flatMap((c) =>
     c.known_days
       ? brakujaceDoby(
@@ -31,9 +45,7 @@ export async function pobierzPostep(userId: string, dzis: Doba): Promise<Postep>
     if (error) throw error;
     cele = await podsumowanie(dzis);
   }
-  const { data, error } = await supabase.rpc('get_daily_done_days');
-  if (error) throw error;
-  return { cele, dniZWykonaniem: data as Doba[] };
+  return { cele, dniZWykonaniem: dni };
 }
 
 /** I02-F09. Duplikat znaczy, że wcześniejsza próba dotarła do bazy, więc to sukces. */
@@ -78,4 +90,64 @@ export async function zmienCel(id: string, pola: PolaCelu) {
     .select('id')
     .single();
   if (error) throw error;
+}
+
+/**
+ * F08. Wpisy celu usuwa kaskada w bazie. Celu, którego już nie ma, nie traktujemy jako błędu:
+ * ponowienie po zgubionej odpowiedzi kończy się sukcesem.
+ */
+export async function usunCel(id: string) {
+  const { error } = await supabase.from('goals').delete().eq('id', id);
+  if (error) throw error;
+}
+
+/** F16, NF07. Liczniki każdego celu w okresie [od, do] liczy baza, bez pobierania wpisów. */
+export function pobierzLicznikiOkresu(od: Doba, doDnia: Doba) {
+  return zmierz('statystyki', async () => {
+    const { data, error } = await supabase.rpc('get_period_summary', { p_from: od, p_to: doDnia });
+    if (error) throw error;
+    return data as LicznikiCelu[];
+  });
+}
+
+/** Ostatnie zakończone doby celu (ICK 09). Dzisiejszy stan zna już `pobierzPostep`. */
+export async function pobierzStarszeWpisy(goalId: string, dzis: Doba, ile: number) {
+  const { data, error } = await supabase
+    .from('entries')
+    .select('day, type')
+    .eq('goal_id', goalId)
+    .lt('day', dzis)
+    .order('day', { ascending: false })
+    .limit(ile);
+  if (error) throw error;
+  return data as Wpis[];
+}
+
+export type WpisCelu = Wpis & { goal_id: string };
+
+/**
+ * Wpisy wszystkich celów w dobach [od, do] – kalendarz Historii (F17) i słupki dni w Statystykach.
+ * shortcut: PostgREST oddaje najwyżej 1000 wierszy, czyli ok. 30 celów na miesiąc; przy większych
+ * kontach liczenie trzeba przenieść do funkcji SQL jak get_period_summary.
+ */
+export async function pobierzWpisyOkresu(od: Doba, doDnia: Doba) {
+  const { data, error } = await supabase
+    .from('entries')
+    .select('goal_id, day, type')
+    .gte('day', od)
+    .lte('day', doDnia)
+    .order('day');
+  if (error) throw error;
+  return data as WpisCelu[];
+}
+
+/** Wszystkie wpisy jednego celu od najstarszego – wykres wskaźnika celu (F15). */
+export async function pobierzWpisyCelu(goalId: string) {
+  const { data, error } = await supabase
+    .from('entries')
+    .select('day, type')
+    .eq('goal_id', goalId)
+    .order('day');
+  if (error) throw error;
+  return data as Wpis[];
 }

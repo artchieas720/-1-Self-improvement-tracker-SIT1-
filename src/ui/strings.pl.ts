@@ -5,6 +5,8 @@ export const S = {
   ACTION_COMPLETE_TODAY: 'Zalicz',
   STATUS_DONE_TODAY: 'Zaliczone dziś',
   STATUS_TODO_TODAY: 'Do wykonania dziś',
+  DUE_TODAY: 'do 23:59',
+  REMINDER_SHORT: (godz: string) => `przyp. ${godz}`,
   ACTION_UNDO_TODAY: 'Cofnij wykonanie',
   ACTION_ADD_GOAL: 'Dodaj cel',
   SAVE_GOAL: 'Zapisz cel',
@@ -73,6 +75,136 @@ export const S = {
   DAY_DONE_TITLE: 'Dzień zaliczony!',
   DAY_DONE_BODY: 'Gdy zrobisz przerwę, kolory zaczną powoli gasnąć, ale nie spadną poniżej połowy.',
   ACTION_CLOSE: 'Zamknij',
+  ACTION_BACK: 'Wróć',
+
+  // Cele i szczegóły celu (F08, F10, F12; ICK 09, 09a, 11)
+  GOAL_DETAILS: 'Szczegóły celu',
+  GOAL_MENU: (cel: string) => `Opcje celu „${cel}”`,
+  ACTION_CHANGE_REMINDER: 'Zmień przypomnienie',
+  REMINDER_AT: (godzina: string) => `Przypomnienie ${godzina}`,
+  REMINDER_NONE: 'Bez przypomnienia',
+  GOAL_SINCE: (data: string) => `Od ${data}`,
+  SINCE_START: (zmiana: string) => `${zmiana} od startu`,
+  COUNT_DONE: 'Wykonania',
+  COUNT_MISSED: 'Pominięcia',
+  FIELD_REMINDER: 'Przypomnienie',
+  FIELD_SINCE: 'Cel od',
+  RECENT_ENTRIES: 'Ostatnie wpisy',
+  ENTRY_DONE: 'Wykonanie',
+  ENTRY_MISSED: 'Pominięcie',
+  ENTRIES_EMPTY:
+    'Nie ma jeszcze wpisów. Pojawią się po pierwszym zaliczeniu albo po zakończonej dobie.',
+  ERROR_LOAD_ENTRIES: 'Nie udało się pobrać wpisów',
+  GOAL_NOT_FOUND: 'Tego celu już nie ma',
+  DELETE_GOAL_TITLE: 'Usunąć cel?',
+  DELETE_GOAL_BODY: (cel: string) =>
+    `„${cel}” zniknie razem ze wszystkimi wpisami. Tego nie da się cofnąć. Wskaźnik ogólny i Kolory przeliczą się z pozostałych celów.`,
+  ACTION_DELETE_LOADING: 'Usuwanie…',
+  ERROR_NOT_DELETED_NETWORK: 'Nie usunięto – brak połączenia',
+  ERROR_NOT_DELETED: 'Nie usunięto – coś poszło nie tak',
+  NOT_DELETED_BODY: 'Cel i jego wpisy zostają bez zmian.',
+  DELETED: (cel: string) => `Usunięto cel „${cel}”`,
+  ACTION_GOAL_STATS: 'Statystyki celu',
+
+  // Statystyki (F16; ICK 12, 12a). Bez procentów – % tylko przy Kolorach.
+  PERIOD_WEEK: 'Tydzień',
+  PERIOD_MONTH: 'Miesiąc',
+  PERIOD_YEAR: 'Rok',
+  PERIOD_PREV: 'Poprzedni okres',
+  PERIOD_NEXT: 'Następny okres',
+  MONTHS: [
+    'Styczeń',
+    'Luty',
+    'Marzec',
+    'Kwiecień',
+    'Maj',
+    'Czerwiec',
+    'Lipiec',
+    'Sierpień',
+    'Wrzesień',
+    'Październik',
+    'Listopad',
+    'Grudzień',
+  ],
+  // dopełniacz: „14 października 2026”
+  MONTHS_OF: [
+    'stycznia',
+    'lutego',
+    'marca',
+    'kwietnia',
+    'maja',
+    'czerwca',
+    'lipca',
+    'sierpnia',
+    'września',
+    'października',
+    'listopada',
+    'grudnia',
+  ],
+  // 1 / 2–4 / 5 i więcej
+  FORMS_DONE: ['wykonanie', 'wykonania', 'wykonań'],
+  FORMS_MISSED: ['pominięcie', 'pominięcia', 'pominięć'],
+  STATS_TOTAL: 'Łącznie',
+  STATS_PER_GOAL: 'Według celów',
+  STATS_EMPTY: 'W tym okresie nie ma jeszcze wpisów.',
+  STATS_BEFORE_FIRST: (data: string) =>
+    `W tym okresie nie było jeszcze celów. Pierwszy cel powstał ${data}.`,
+  STATS_FILTER: (cel: string) => `Tylko „${cel}”`,
+
+  // Przypomnienia (F18–F20, NF10; ICK 10c)
+  CHANNEL_REMINDERS: 'Przypomnienia',
+  REMINDER_BODY: 'Pora na dzisiejszy krok. Po wszystkim zalicz cel w aplikacji.',
+  REMINDER_NO_PERMISSION: 'Przypomnienie nieaktywne – brak zgody na powiadomienia',
+  ACTION_OPEN_SETTINGS: 'Otwórz ustawienia telefonu',
+  ACTION_ENABLE_NOTIFICATIONS: 'Włącz powiadomienia',
+  REMINDER_NOT_SET:
+    'Nie udało się ustawić przypomnienia. Spróbujemy ponownie przy następnym uruchomieniu.',
+  // Pomoc (NF12; ICK 16). Nazwa z SWS; Figma i README mówiły „Jak działa wskaźnik”.
+  HELP_TITLE: 'Jak liczymy postęp',
+  HELP_OPEN: 'Jak liczymy postęp – pomoc',
+  HELP_GOAL: [
+    'Każdy cel startuje od 100 pkt.',
+    'Zaliczenie podnosi wskaźnik celu o 1%. Zakończony dzień bez zaliczenia to pominięcie i obniża go o 1%.',
+    'Dzień, w którym dodajesz cel, nie jest pominięciem. Przerwa nigdy nie zeruje postępu.',
+  ],
+  HELP_GOAL_FORMULA: '100 × 1,01^w × 0,99^p',
+  HELP_GOAL_FORMULA_A11Y:
+    '100 razy 1,01 do potęgi liczby wykonań razy 0,99 do potęgi liczby pominięć',
+  HELP_GOAL_EXAMPLE: 'Przykład: 10 wykonań i 2 pominięcia to 108,3 pkt.',
+  HELP_OVERALL: [
+    'Wszystkie cele zbierają do jednego wspólnego wyniku: ten sam wzór liczymy na sumie wykonań i sumie pominięć ze wszystkich celów.',
+    'Nowy cel nie obniża wskaźnika ogólnego. Zaczyna się liczyć od pierwszego wpisu.',
+  ],
+  HELP_OVERALL_EXAMPLE: 'Przykład: 20 wykonań i 9 pominięć łącznie to 111,5 pkt.',
+  HELP_SATURATION: [
+    'Kolory pokazują, jak regularnie działasz, i od nich zależy tło aplikacji.',
+    '+5 punktów procentowych raz na dobę, w której zaliczysz co najmniej jeden cel – bez względu na to, ile celów zaliczysz.',
+    '−3 punkty procentowe za każdą zakończoną dobę bez żadnego zaliczenia.',
+    'Kolory nigdy nie spadają poniżej połowy najwyższego poziomu, jaki udało Ci się osiągnąć. Najwyżej 100%.',
+  ],
+  HELP_DAY_TITLE: 'Dzień i cofanie',
+  HELP_DAY: [
+    'Dzień liczymy według strefy czasowej telefonu, do 23:59.',
+    'Cofnąć można tylko dzisiejsze zaliczenie, do 23:59. Starsze wpisy zostają bez zmian.',
+    'Wyniki pokazujemy z jednym miejscem po przecinku, a zmiana to różnica pokazanych wartości.',
+  ],
+
+  // Profil i usunięcie konta (F04, I01; ICK 15)
+  PROFILE_NOTIFICATIONS: 'Powiadomienia',
+  NOTIFICATIONS_ON: 'Włączone',
+  NOTIFICATIONS_OFF: 'Wyłączone – przypomnienia nie przyjdą',
+  DELETE_ACCOUNT_TITLE: 'Usunąć konto?',
+  DELETE_ACCOUNT_BODY:
+    'Konto, wszystkie cele i cała historia wykonań znikną na zawsze. Tego nie da się cofnąć.',
+  DELETE_ACCOUNT_HINT: 'Trwale usuwa konto i wszystkie dane. Tego nie da się cofnąć.',
+  ACTION_DELETE_ACCOUNT_LOADING: 'Usuwanie konta…',
+  ERROR_ACCOUNT_NOT_DELETED_NETWORK: 'Nie usunięto konta – brak połączenia',
+  ERROR_ACCOUNT_NOT_DELETED: 'Nie usunięto konta – coś poszło nie tak',
+  ACCOUNT_NOT_DELETED_BODY: 'Konto i dane zostają bez zmian.',
+  REMINDERS_NOT_SET:
+    'Nie udało się ustawić przypomnień. Spróbujemy ponownie przy następnym uruchomieniu.',
+  ACTION_ALL_GOALS: 'Pokaż wszystkie cele',
+  ERROR_LOAD_STATS: 'Nie udało się pobrać statystyk',
 
   // Formularz celu (F05, F07; ICK 10, 10a–10c)
   NEW_GOAL_TITLE: 'Nowy cel',
@@ -102,4 +234,72 @@ export const S = {
   ERROR_EMAIL_TAKEN: 'Konto z tym adresem już istnieje. Zaloguj się.',
   ERROR_NETWORK: 'Brak połączenia z internetem',
   ERROR_UNKNOWN: 'Coś poszło nie tak',
+
+  // Powitanie, logowanie, rejestracja (Figma 01–03)
+  BRAND: '1%',
+  WELCOME_CARD_DAY: 'Dzień 1',
+  WELCOME_CARD_WEEK: 'Tydzień 1',
+  WELCOME_CARD_GOAL: 'Nauka hiszpańskiego',
+  LOGIN_SUBTITLE: 'Zaloguj się, aby wrócić do swoich celów i historii.',
+  REGISTER_SUBTITLE: 'Cele i historia zapiszą się na Twoim koncie.',
+  ACTION_SHOW_PASSWORD: 'Pokaż hasło',
+  ACTION_HIDE_PASSWORD: 'Ukryj hasło',
+
+  // Formularz celu (Figma 10)
+  FIELD_TIME: 'Godzina',
+
+  // Pomoc (Figma 16)
+  HELP_COLORS_NOTE:
+    'Liczba zawsze stoi obok koloru, więc kolor nie jest jedynym źródłem informacji.',
+
+  // Start i Profil (Figma 07, 08, 15)
+  HISTORY_TITLE: 'Historia',
+  // od niedzieli, jak Date.getUTCDay()
+  WEEKDAYS_FULL: ['niedziela', 'poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota'],
+  MONTHS_SHORT: [
+    'sty',
+    'lut',
+    'mar',
+    'kwi',
+    'maj',
+    'cze',
+    'lip',
+    'sie',
+    'wrz',
+    'paź',
+    'lis',
+    'gru',
+  ],
+  DAY_DONE_GOALS: 'celów',
+  DAY_DONE_TILE_INDEX: 'wskaźnik dziś',
+  DAY_DONE_TILE_COLORS: 'kolory',
+  DAY_DONE_TILE_TOTAL: 'ogółem',
+  ACTION_SEE_STATS: 'Zobacz statystyki',
+  FORMS_GOALS: ['cel', 'cele', 'celów'],
+  PROFILE_SINCE: 'konto od',
+  PROFILE_COLORS: 'kolory',
+
+  // Historia (Figma 13; F17)
+  FILTER_ALL: 'Wszystkie',
+  WEEKDAYS_SHORT: ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'So', 'Nd'],
+  LEGEND_MISSED: 'pominięty',
+  LEGEND_DONE: 'wykonany',
+  LEGEND_LESS: 'mniej',
+  LEGEND_MORE: 'więcej',
+  ENTRY_NONE: 'bez wpisu',
+  DAY_DONE_OF: (dzien: string, ile: number, z: number) => `${dzien}: wykonane ${ile} z ${z}`,
+  DAY_MISSED: (dzien: string) => `${dzien}: pominięte`,
+  DAY_EMPTY: (dzien: string) => `${dzien}: bez wpisów`,
+  DAY_CLOSED: 'Ta doba jest zamknięta. Cofnąć można tylko dzisiejsze zaliczenie, do 23:59.',
+
+  // Cele (Figma 11)
+  DAILY: 'Codziennie',
+  GOAL_DELETE_NOTE: 'Usunięcie wymaga potwierdzenia i kasuje historię celu.',
+
+  // Szczegóły celu: wykres, skuteczność, historia (Figma 09, F15)
+  CHART_LABEL: (od: string, doDnia: string) => `Wykres wskaźnika celu od ${od} do ${doDnia}`,
+  CHART_TODAY: 'dziś',
+  GOAL_EFFICIENCY: 'Skuteczność',
+  GOAL_DAYS_OF: (zrobione: number, wszystkie: number) => `${zrobione} z ${wszystkie} dni`,
+  GOAL_UNDO_UNTIL: 'cofniesz do 23:59',
 } as const;

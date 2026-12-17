@@ -10,12 +10,14 @@ type Props = {
   error?: boolean;
   action?: { title: string; onPress: () => void };
   onClose: () => void;
+  /** Odstęp od dołu ekranu; w zakładkach – nad pływającym paskiem. */
+  bottom?: number;
 };
 
 const CZAS_MS = 6000;
 
 /** Komunikat nad paskiem zakładek (ICK 07b, 07c). Potwierdzenie znika samo, błąd czeka na reakcję. */
-export function Toast({ title, body, error = false, action, onClose }: Props) {
+export function Toast({ title, body, error = false, action, onClose, bottom }: Props) {
   const { color, text, space, size } = useTheme();
 
   useEffect(() => {
@@ -40,7 +42,7 @@ export function Toast({ title, body, error = false, action, onClose }: Props) {
         position: 'absolute',
         left: size.screenMargin,
         right: size.screenMargin,
-        bottom: space.m,
+        bottom: bottom ?? space.m,
         paddingHorizontal: space.m,
         paddingVertical: space.s,
         borderRadius: space.l,

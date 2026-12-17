@@ -1,22 +1,53 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import {
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { isNetworkError, komunikatBleduAuth } from '@/logic/authErrors';
 import { supabase } from '@/data/supabase';
+import { IKONY } from '@/ui/ikony';
 import { S } from '@/ui/strings.pl';
 import { useTheme } from '@/ui/ThemeContext';
 import { Button } from '@/ui/components/Button';
+import { IconButton } from '@/ui/components/IconButton';
 import { TextField } from '@/ui/components/TextField';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function Oko({ widoczne, onPress }: { widoczne: boolean; onPress: () => void }) {
+  const { color, size } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={widoczne ? S.ACTION_HIDE_PASSWORD : S.ACTION_SHOW_PASSWORD}
+      onPress={onPress}
+      style={{
+        width: size.minTouch,
+        height: size.minTouch,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <Image source={IKONY.oko} tintColor={color.textSecondary} style={{ width: 20, height: 20 }} />
+    </Pressable>
+  );
+}
 
 export default function RegisterScreen() {
   const { color, text, space, size } = useTheme();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [repeat, setRepeat] = useState('');
+  const [pokaz, setPokaz] = useState(false);
+  const [pokazPowt, setPokazPowt] = useState(false);
   const [gdpr, setGdpr] = useState(false);
   const [showClause, setShowClause] = useState(false);
   const [attempted, setAttempted] = useState(false);
@@ -41,6 +72,9 @@ export default function RegisterScreen() {
     if (e) setError(e);
   };
 
+  // Po wylogowaniu powitania nie ma (F02 kryt. 4), więc strzałka tylko, gdy jest dokąd wrócić.
+  const moznaWrocic = router.canGoBack();
+
   return (
     <SafeAreaView style={{ flex: 1 }}>
       <KeyboardAvoidingView
@@ -49,17 +83,22 @@ export default function RegisterScreen() {
       >
         <ScrollView
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{
-            flexGrow: 1,
-            justifyContent: 'center',
-            paddingHorizontal: size.screenMargin,
-            paddingVertical: space.l,
-            gap: space.l,
-          }}
+          style={{ flex: 1 }}
+          contentContainerStyle={{ padding: size.screenMargin, gap: space.l }}
         >
-          <Text accessibilityRole="header" style={[text.h1, { color: color.text }]}>
-            {S.REGISTER_TITLE}
-          </Text>
+          <View style={{ alignItems: 'flex-start' }}>
+            {moznaWrocic ? (
+              <IconButton ikona={IKONY.wstecz} opis={S.ACTION_BACK} onPress={() => router.back()} />
+            ) : (
+              <View style={{ height: size.minTouch }} />
+            )}
+          </View>
+          <View style={{ gap: space.s }}>
+            <Text accessibilityRole="header" style={[text.h1, { color: color.text }]}>
+              {S.REGISTER_TITLE}
+            </Text>
+            <Text style={[text.body, { color: color.textSecondary }]}>{S.REGISTER_SUBTITLE}</Text>
+          </View>
           <View style={{ gap: space.m }}>
             <TextField
               label={S.FIELD_EMAIL}
@@ -77,16 +116,18 @@ export default function RegisterScreen() {
               value={password}
               onChangeText={setPassword}
               error={show('password')}
-              secureTextEntry
+              secureTextEntry={!pokaz}
               autoComplete="new-password"
+              prawo={<Oko widoczne={pokaz} onPress={() => setPokaz(!pokaz)} />}
             />
             <TextField
               label={S.FIELD_PASSWORD_REPEAT}
               value={repeat}
               onChangeText={setRepeat}
               error={show('repeat')}
-              secureTextEntry
+              secureTextEntry={!pokazPowt}
               autoComplete="new-password"
+              prawo={<Oko widoczne={pokazPowt} onPress={() => setPokazPowt(!pokazPowt)} />}
             />
             <View style={{ gap: space.xs }}>
               <Pressable
@@ -102,17 +143,23 @@ export default function RegisterScreen() {
               >
                 <View
                   style={{
-                    width: size.minTouch / 2,
-                    height: size.minTouch / 2,
-                    borderWidth: 2,
+                    width: 22,
+                    height: 22,
+                    borderWidth: gdpr ? 0 : 2,
                     borderColor: color.text,
-                    borderRadius: space.xs,
-                    backgroundColor: color.surface,
+                    borderRadius: 6,
+                    backgroundColor: gdpr ? color.text : color.surface,
                     alignItems: 'center',
                     justifyContent: 'center',
                   }}
                 >
-                  {gdpr ? <Text style={[text.label, { color: color.text }]}>✓</Text> : null}
+                  {gdpr ? (
+                    <Image
+                      source={IKONY.check}
+                      tintColor={color.onPrimary}
+                      style={{ width: 14, height: 14 }}
+                    />
+                  ) : null}
                 </View>
                 <Text style={[text.body, { color: color.text, flex: 1 }]}>{S.GDPR_ACCEPT}</Text>
               </Pressable>
@@ -144,23 +191,19 @@ export default function RegisterScreen() {
               {`⚠ ${komunikatBleduAuth(error)}`}
             </Text>
           ) : null}
-          <View style={{ gap: space.s }}>
-            <Button
-              title={S.ACTION_REGISTER}
-              loadingTitle={S.ACTION_REGISTER_LOADING}
-              loading={loading}
-              onPress={submit}
-            />
-            {error && isNetworkError(error) ? (
-              <Button variant="text" title={S.ACTION_RETRY} disabled={loading} onPress={submit} />
-            ) : null}
-            <Button
-              variant="text"
-              title={S.LINK_TO_LOGIN}
-              onPress={() => router.replace('/login')}
-            />
-          </View>
         </ScrollView>
+        <View style={{ padding: size.screenMargin, gap: space.s }}>
+          <Button variant="text" title={S.LINK_TO_LOGIN} onPress={() => router.replace('/login')} />
+          {error && isNetworkError(error) ? (
+            <Button variant="text" title={S.ACTION_RETRY} disabled={loading} onPress={submit} />
+          ) : null}
+          <Button
+            title={S.ACTION_REGISTER}
+            loadingTitle={S.ACTION_REGISTER_LOADING}
+            loading={loading}
+            onPress={submit}
+          />
+        </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

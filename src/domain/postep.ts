@@ -16,6 +16,39 @@ export type Cel = {
 
 export type Postep = { cele: Cel[]; dniZWykonaniem: Doba[] };
 
+/** Wpis celu z tabeli entries (ICK 09 „Ostatnie wpisy”). */
+export type Wpis = { day: Doba; type: 'done' | 'missed' };
+
+/**
+ * Postęp bez usuniętego celu (F08 kryt. 2): wskaźnik ogólny liczy się z pozostałych celów.
+ * Z dni z wykonaniem od razu znika dzisiejsza doba (gdy żaden z pozostałych celów nie jest dziś
+ * zaliczony) i doby sprzed najstarszego pozostałego celu. Starsze doby, w których wykonany był
+ * tylko usunięty cel, zna dopiero serwer, więc poprawia je odczyt po usunięciu.
+ */
+export function bezCelu(postep: Postep, goalId: string, dzis: Doba): Postep {
+  const cele = postep.cele.filter((c) => c.goal_id !== goalId);
+  const start = cele.reduce<Doba | null>(
+    (s, c) => (s !== null && s < c.created_on ? s : c.created_on),
+    null,
+  );
+  const dzisZaliczone = cele.some((c) => c.today_done);
+  return {
+    cele,
+    dniZWykonaniem: postep.dniZWykonaniem.filter(
+      (d) => start !== null && d >= start && (d !== dzis || dzisZaliczone),
+    ),
+  };
+}
+
+/**
+ * Ostatnie wpisy celu do szczegółów (ICK 09). Dzisiejszy stan bierzemy z postępu, bo zmienia się
+ * od razu po zaliczeniu; starsze wpisy przychodzą z bazy. Dziś może być tylko wykonanie (F11).
+ */
+export function ostatnieWpisy(todayDone: boolean, starsze: readonly Wpis[], dzis: Doba): Wpis[] {
+  const przed = starsze.filter((w) => w.day < dzis);
+  return todayDone ? [{ day: dzis, type: 'done' }, ...przed] : przed;
+}
+
 /** Postęp po zaliczeniu (done) albo cofnięciu dzisiejszego wpisu. Powtórzenie niczego nie zmienia. */
 export function ustawZaliczenie(postep: Postep, goalId: string, dzis: Doba, done: boolean): Postep {
   const cele = postep.cele.map((c) =>

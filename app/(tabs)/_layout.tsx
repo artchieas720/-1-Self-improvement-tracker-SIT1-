@@ -1,21 +1,15 @@
 import { Tabs } from 'expo-router/js-tabs';
 
+import { TabBar } from '@/ui/components/TabBar';
 import { S } from '@/ui/strings.pl';
 import { useTheme } from '@/ui/ThemeContext';
 
 export default function TabsLayout() {
-  const { color, size, text, tlo } = useTheme();
+  const { tlo } = useTheme();
   return (
     <Tabs
-      screenOptions={{
-        headerShown: false,
-        sceneStyle: tlo,
-        tabBarStyle: { backgroundColor: color.surface, height: size.tabBar },
-        tabBarActiveTintColor: color.text,
-        tabBarInactiveTintColor: color.textSecondary,
-        tabBarLabelStyle: { fontSize: text.caption.fontSize },
-        tabBarIconStyle: { display: 'none' }, // bez ikon nawigator rysuje trójkąty zastępcze
-      }}
+      screenOptions={{ headerShown: false, sceneStyle: tlo }}
+      tabBar={(props) => <TabBar {...props} />}
     >
       <Tabs.Screen name="index" options={{ title: S.TAB_START }} />
       <Tabs.Screen name="goals" options={{ title: S.TAB_GOALS }} />

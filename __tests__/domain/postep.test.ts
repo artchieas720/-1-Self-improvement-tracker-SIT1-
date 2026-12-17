@@ -1,7 +1,7 @@
 // Zaliczenie i cofnięcie na tym, co widzi aplikacja (README „Dane testowe”, S2 i S5).
 import { walidujCel } from '@/domain/cel';
 import { mozeCofnac } from '@/domain/doba';
-import { policz, type Postep, ustawZaliczenie } from '@/domain/postep';
+import { bezCelu, ostatnieWpisy, policz, type Postep, ustawZaliczenie } from '@/domain/postep';
 import { round1 } from '@/domain/wskaznik';
 import { CELE, type Cel, podsumuj, WPISY_A0 } from './ola.fixture';
 
@@ -60,6 +60,49 @@ describe('zaliczenie i cofnięcie', () => {
   it('cofnąć można tylko wpis z dzisiaj', () => {
     expect(mozeCofnac(DZIS, DZIS)).toBe(true);
     expect(mozeCofnac('2026-10-24', DZIS)).toBe(false);
+  });
+});
+
+describe('usunięcie celu (F08)', () => {
+  const A = zalicz(A0, 'ES', 'CZ');
+
+  it('stan A bez TR: W 17, P 4 – 113,8 pkt, Kolory dalej 44%, zaliczone 2 z 3', () => {
+    const s = bezCelu(A, 'TR', DZIS);
+    expect(s.cele.map((c) => c.goal_id)).toEqual(['ES', 'CZ', 'ME']);
+    expect(widok(s)).toEqual([113.8, 2.3, 44, 2]);
+  });
+
+  it('usunięcie jedynego zaliczonego dziś celu zdejmuje dzisiejszą dobę z Kolorów', () => {
+    const s = bezCelu(zalicz(A0, 'ES'), 'ES', DZIS);
+    expect(s.dniZWykonaniem).not.toContain(DZIS);
+    // doby sprzed najstarszego pozostałego celu (TR od 16.10) należały tylko do ES
+    expect(s.dniZWykonaniem.some((d) => d < '2026-10-16')).toBe(false);
+  });
+
+  it('bez celów: 100,0 pkt i Kolory 0%, jak na nowym koncie', () => {
+    const s = (['ES', 'TR', 'CZ', 'ME'] as const).reduce((p, c) => bezCelu(p, c, DZIS), A);
+    expect(s).toEqual({ cele: [], dniZWykonaniem: [] });
+    expect(widok(s)).toEqual([100, 0, 0, 0]);
+  });
+
+  it('nieznany cel niczego nie zmienia', () => {
+    expect(bezCelu(A, 'XX', DZIS)).toEqual(A);
+  });
+});
+
+describe('ostatnie wpisy w szczegółach (ICK 09)', () => {
+  const starsze = [
+    { day: '2026-10-24', type: 'done' as const },
+    { day: '2026-10-23', type: 'missed' as const },
+  ];
+
+  it('dzisiejsze wykonanie bierze z postępu, przed starszymi wpisami', () => {
+    expect(ostatnieWpisy(true, starsze, DZIS)).toEqual([{ day: DZIS, type: 'done' }, ...starsze]);
+    expect(ostatnieWpisy(false, starsze, DZIS)).toEqual(starsze);
+  });
+
+  it('pomija wpis z dzisiaj, który przyszedł z bazy przed cofnięciem', () => {
+    expect(ostatnieWpisy(false, [{ day: DZIS, type: 'done' }, ...starsze], DZIS)).toEqual(starsze);
   });
 });
 

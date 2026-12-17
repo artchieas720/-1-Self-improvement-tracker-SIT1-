@@ -1,10 +1,12 @@
-import { isAuthError, isAuthRetryableFetchError } from '@supabase/supabase-js';
+import { FunctionsFetchError, isAuthError, isAuthRetryableFetchError } from '@supabase/supabase-js';
 
 import { S } from '@/ui/strings.pl';
 
 export function isNetworkError(error: unknown): boolean {
   return (
     isAuthRetryableFetchError(error) ||
+    // Edge Function (delete-account): brak sieci albo przekroczony limit 10 s
+    error instanceof FunctionsFetchError ||
     (error instanceof TypeError && error.message.includes('Network request failed')) ||
     // zapytania do tabel: postgrest-js daje pusty kod, gdy odpowiedź w ogóle nie przyszła
     (error as { code?: unknown } | null)?.code === ''

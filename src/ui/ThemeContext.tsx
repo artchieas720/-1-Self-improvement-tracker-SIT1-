@@ -1,13 +1,15 @@
 import { createContext, type ReactNode, useContext, useMemo } from 'react';
 
-import { tloDlaKolorow } from './tlo';
+import { gradientPlam, TLO } from './tlo';
 
 // System wizualny v2 (ICK zajęcia 5, karta 7, 13.12.2026). Kontrasty zmierzone w karcie.
-// error, success i link tylko na surface albo na tle S0 (ekrany auth): na tle S100 mają poniżej 4,5:1.
+// textSecondary, error, success i link tylko na surface albo na tle S0 (ekrany auth): na plamach koloru
+// mają poniżej 4,5:1. Tekst pomocniczy wprost na tle albo na szkle to textOnBg.
 export const theme = {
   color: {
     text: '#0B0B0F', // tekst/główny, 19,6:1 na #FFFFFF
     textSecondary: '#4A4A52', // tekst/pomocniczy, 8,8:1 na #FFFFFF
+    textOnBg: '#2E2E35', // tekst/treść z Figmy: podpisy na tle i na szkle
     primary: '#0B0B0F', // akcja/główna – czarna pigułka
     onPrimary: '#FFFFFF',
     primaryDisabled: '#D1D1D6',
@@ -20,6 +22,10 @@ export const theme = {
     successChipBg: '#E3F4EA',
     link: '#2340C8', // link i obrys fokusu
     border: '#D1D1D6',
+    kolory: '#8459CF', // pasek „Kolory X%”
+    inicjalyBg: '#E6DFF2', // kółko ze skrótem celu, jedno dla wszystkich celów (WO05)
+    inicjaly: '#402C63',
+    odznaka: '#0A7D52',
   },
   // Pięć rozmiarów, sześć stylów (display, H1, H2, body, label, caption).
   text: {
@@ -43,13 +49,9 @@ export const theme = {
 
 /** Style tła strony dla danego poziomu Kolorów – do sceneStyle / contentStyle nawigatora. */
 function zTlem(kolory: number) {
-  const [od, doKoloru] = tloDlaKolorow(kolory);
   return {
     ...theme,
-    tlo: {
-      backgroundColor: od,
-      backgroundImage: `linear-gradient(160deg, ${od}, ${doKoloru})`,
-    },
+    tlo: { backgroundColor: TLO, backgroundImage: gradientPlam(kolory) },
   };
 }
 

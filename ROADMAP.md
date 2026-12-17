@@ -1,6 +1,6 @@
 # Roadmapa „1%” (SIT1%)
 
-Stan na 15.12.2026 (Sprint A zmergowany, Sprint B w kodzie). Sprint 1 nie dał przyrostu kodu (M1 z 06.12 niespełniony – karta BYT 05), więc terminy z WPP v2.1 przesuwamy tak, żeby zdążyć na odbiór BYT 17.01.2027. Oddanie ICK (Figma, 2 linki, PDF do 10 plansz) jest 15.01.2027 do 23:59.
+Stan na 17.12.2026 (Sprint A i B w `dev`, Sprint C w kodzie na gałęzi `feature/sprint-c`). Sprint 1 nie dał przyrostu kodu (M1 z 06.12 niespełniony – karta BYT 05), więc terminy z WPP v2.1 przesuwamy tak, żeby zdążyć na odbiór BYT 17.01.2027. Oddanie ICK (Figma, 2 linki, PDF do 10 plansz) jest 15.01.2027 do 23:59.
 
 Zakres v1.0 to wymagania **M** z SWS v2.1. Wymagania S (F15 wykres, F17 kalendarz) robimy, jeśli starczy czasu; C (F03 reset hasła) dopiero na końcu.
 
@@ -52,16 +52,32 @@ Stan 15.12: S1, S2, S5 i stan C po 3 dobach przerwy przechodzą w symulatorze iO
 
 ## Sprint C – komplet M (4–8.01)
 
-- ☐ Statystyki (12, 12a): tydzień / miesiąc / rok, liczniki z funkcji SQL (Filip) – PB18
-- ☐ Szczegóły celu (09) i Cele (11) z menu (Artur) – PB08
-- ☐ NotificationService: planowanie, zmiana, anulowanie, ponawianie 1/2/4 s, brak zgody (10c), uzgadnianie przy starcie (Artur) – PB16, PB17, PB19
-- ☐ Usunięcie konta: Edge Function `delete-account`, dialog w Profilu (15) (Krzysztof) – PB23
-- ☐ Pomoc „Jak działa wskaźnik” (16) (Filip) – PB20
-- ☐ Test wydajności 100 celów / 10 000 wpisów ≤ 2 s (Krzysztof) – PB26
-- ☐ APK z EAS (preview), instrukcja w README (Artur) – PB27
-- ☐ Jeśli starczy czasu: wykres (F15) i Historia z kalendarzem (13, F17) – PB21, PB22
+- ◐ Statystyki (12, 12a): tydzień / miesiąc / rok, liczniki z funkcji SQL (Filip) – PB18 · migracja `20261217000000_period_summary.sql` czeka na wgranie; liczby kontrolne z SPRINT_C.md zgadzają się w testach i na lokalnym PostgreSQL
+- ◐ Szczegóły celu (09) i Cele (11) z menu (Artur) – PB08 · menu rozwija się pod celem; dotknięcie celu na Starcie otwiera szczegóły
+- ◐ NotificationService: planowanie, zmiana, anulowanie, ponawianie 1/2/4 s, brak zgody (10c), uzgadnianie przy starcie (Artur) – PB16, PB17, PB19 · testy na atrapie; brakuje próby na APK, także po restarcie telefonu
+- ◐ Usunięcie konta: Edge Function `delete-account`, dialog w Profilu (15) (Krzysztof) – PB23 · funkcja czeka na wgranie; brakuje testu na dwóch kontach
+- ◐ Pomoc „Jak liczymy postęp” (16) (Filip) – PB20 · nazwa z SWS; Figmę trzeba poprawić tak samo
+- ◐ Test wydajności 100 celów / 10 000 wpisów ≤ 2 s (Krzysztof) – PB26 · `npm run seed:perf` i [docs/TEST_WYDAJNOSCI.md](docs/TEST_WYDAJNOSCI.md); pomiar na telefonie do zrobienia
+- ◐ APK z EAS (preview), instrukcja w README (Artur) – PB27 · `eas.json` i README gotowe; build na koncie Expo
+- ◐ Jeśli starczy czasu: wykres (F15) i Historia z kalendarzem (13, F17) – PB21, PB22 · zrobione razem z wyglądem z Figmy (niżej)
 
 **Gotowe, gdy:** wszystkie wymagania M działają w APK; zakres zamrożony.
+
+Stan 17.12: kod zadań C1–C7 jest na gałęzi `feature/sprint-c`, jeden commit na zadanie. Lint, typecheck i testy przechodzą (Jest i `deno test` dla funkcji). Nic z tego nie było jeszcze uruchomione na telefonie ani na `sit1-dev`. Przed testami na telefonie:
+
+1. Filip: `npx supabase db push --remote` (nowa migracja) i `npx supabase functions deploy delete-account`.
+2. Artur: build APK według README, potem S1–S5 na Androidzie i emulatorze oraz przypomnienia po restarcie telefonu.
+3. Krzysztof: test usunięcia konta na dwóch kontach i 5 pomiarów szybkości.
+
+## Wygląd jak w Figmie (po Sprincie C, przed zamrożeniem 8.01)
+
+Demo robimy na iPhonie (iOS 26), więc tam jest prawdziwe liquid glass (`expo-glass-effect`). Android i starszy iOS dostają ten sam układ z bielą 88% zamiast szkła (SWS F14). SWS ma pierwszeństwo przed Figmą, więc nie robimy: wyszukiwarki, osobnych kolorów celów, Face ID, pola „Imię”, ekranów 04, 05, 14 i 17, dzwonka na Starcie, ustawień godziny, kolorów i języka w Profilu, archiwum celów ani „Nie pamiętasz hasła?” (F03 to C).
+
+- ◐ Start (07, 08): plamy w tle, awatar, „?”, Statystyki, szybkie akcje Zalicz / Dodaj cel / Historia, arkusz „Dzień zaliczony” (Filip) – PB07, PB14 · sprawdzone w symulatorze iOS 26
+- ◐ Pływający szklany pasek zakładek z ikonami i „+” (Filip) – PB14 · sprawdzone w symulatorze iOS 26
+- ◐ Cele (11) z menu z ikonami, Statystyki (12) ze słupkami dni, Profil (15), Szczegóły (09), Pomoc (16), formularz celu (10), logowanie i rejestracja (01–03) (Filip) – PB14 · sprawdzone w symulatorze iOS 26; ekrany logowania bez plam w tle, bo błędy i linki stoją tam wprost na tle
+- ◐ Wykres wskaźnika celu (F15) w Szczegółach i Historia z kalendarzem ✓ / ✕ (13, F17) – PB21, PB22 · sprawdzone w symulatorze; odczyt wpisów przez API ma limit 1000 wierszy (ok. 30 celów na miesiąc)
+- ☐ Próba na iPhonie z iOS 26 i na telefonie z Androidem (Filip, Artur)
 
 ## Pilotaż i odbiór (9–17.01)
 
