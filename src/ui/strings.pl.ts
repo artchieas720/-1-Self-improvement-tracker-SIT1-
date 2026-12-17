@@ -157,6 +157,18 @@ export const S = {
   ACTION_ENABLE_NOTIFICATIONS: 'Włącz powiadomienia',
   REMINDER_NOT_SET:
     'Nie udało się ustawić przypomnienia. Spróbujemy ponownie przy następnym uruchomieniu.',
+  // Profil i usunięcie konta (F04, I01; ICK 15)
+  PROFILE_NOTIFICATIONS: 'Powiadomienia',
+  NOTIFICATIONS_ON: 'Włączone',
+  NOTIFICATIONS_OFF: 'Wyłączone – przypomnienia nie przyjdą',
+  DELETE_ACCOUNT_TITLE: 'Usunąć konto?',
+  DELETE_ACCOUNT_BODY:
+    'Konto, wszystkie cele i cała historia wykonań znikną na zawsze. Tego nie da się cofnąć.',
+  DELETE_ACCOUNT_HINT: 'Trwale usuwa konto i wszystkie dane. Tego nie da się cofnąć.',
+  ACTION_DELETE_ACCOUNT_LOADING: 'Usuwanie konta…',
+  ERROR_ACCOUNT_NOT_DELETED_NETWORK: 'Nie usunięto konta – brak połączenia',
+  ERROR_ACCOUNT_NOT_DELETED: 'Nie usunięto konta – coś poszło nie tak',
+  ACCOUNT_NOT_DELETED_BODY: 'Konto i dane zostają bez zmian.',
   REMINDERS_NOT_SET:
     'Nie udało się ustawić przypomnień. Spróbujemy ponownie przy następnym uruchomieniu.',
   ACTION_ALL_GOALS: 'Pokaż wszystkie cele',
