@@ -10,6 +10,7 @@ import { Chip } from '@/ui/components/Chip';
 import { EntryToast, type Komunikat, niezapisany } from '@/ui/components/EntryToast';
 import { GoalRow } from '@/ui/components/GoalRow';
 import { LoadState } from '@/ui/components/LoadState';
+import { ReminderErrorBanner } from '@/ui/components/ReminderStatus';
 import { Sheet } from '@/ui/components/Sheet';
 import { StaleBanner } from '@/ui/components/StaleBanner';
 import { UndoSheet } from '@/ui/components/UndoSheet';
@@ -86,6 +87,7 @@ export default function StartScreen() {
         </View>
 
         {nieaktualneOd && <StaleBanner od={nieaktualneOd} onRetry={() => refetch()} />}
+        <ReminderErrorBanner />
 
         {wynik.cele.length === 0 ? (
           <View style={[karta, { gap: space.m, padding: space.l }]}>

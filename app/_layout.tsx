@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 
 import { queryClient } from '@/data/queryClient';
 import { policz } from '@/domain/postep';
+import { PrzypomnieniaProvider } from '@/logic/PrzypomnieniaContext';
 import { SessionProvider, useSession } from '@/logic/SessionContext';
 import { usePostep } from '@/logic/usePostep';
 import { ThemeProvider, useTheme } from '@/ui/ThemeContext';
@@ -41,7 +42,9 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <SessionProvider>
         <MotywKonta>
-          <RootStack />
+          <PrzypomnieniaProvider>
+            <RootStack />
+          </PrzypomnieniaProvider>
         </MotywKonta>
       </SessionProvider>
     </QueryClientProvider>

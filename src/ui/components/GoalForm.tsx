@@ -13,9 +13,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { type PolaCelu, walidujCel } from '@/domain/cel';
 import { isNetworkError } from '@/logic/authErrors';
+import { usePrzypomnienia } from '@/logic/PrzypomnieniaContext';
 import { S } from '@/ui/strings.pl';
 import { useTheme } from '@/ui/ThemeContext';
 import { Button } from '@/ui/components/Button';
+import { ReminderStatus } from '@/ui/components/ReminderStatus';
 import { TextField } from '@/ui/components/TextField';
 
 type Props = {
@@ -36,6 +38,7 @@ export function GoalForm({ title, saveTitle, discardTitle, initial, hint, onSave
   const [saved, setSaved] = useState(false);
   const [discarded, setDiscarded] = useState(false);
   const busy = useRef(false); // drugie dotknięcie w tej samej klatce nie zdąży zobaczyć loading
+  const { zgoda, poprosOZgode } = usePrzypomnienia();
 
   const dirty = (Object.keys(initial) as (keyof PolaCelu)[]).some((k) => pola[k] !== initial[k]);
   usePreventRemove(dirty && !saved && !discarded, ({ repeat }) =>
@@ -68,6 +71,8 @@ export function GoalForm({ title, saveTitle, discardTitle, initial, hint, onSave
     setError(null);
     try {
       await onSave(pola);
+      // F18: o zgodę pytamy przy pierwszym zapisie celu z godziną. Odmowa nie cofa zapisu.
+      if (pola.reminder.trim() && zgoda === 'mozna_zapytac') await poprosOZgode();
       setSaved(true);
     } catch (e) {
       setError(e);
@@ -140,6 +145,8 @@ export function GoalForm({ title, saveTitle, discardTitle, initial, hint, onSave
               maxLength={5}
               error={bledy.reminder && S.ERROR_GOAL_REMINDER}
             />
+            {/* 10c: zgoda odrzucona na stałe – zapis i tak przechodzi */}
+            {pola.reminder.trim() && zgoda === 'brak' ? <ReminderStatus /> : null}
           </View>
           {hint ? <Text style={[text.caption, { color: color.textSecondary }]}>{hint}</Text> : null}
           {error ? (

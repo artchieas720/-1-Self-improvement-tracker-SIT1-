@@ -11,6 +11,7 @@ import { Chip } from '@/ui/components/Chip';
 import { DeleteGoalSheet } from '@/ui/components/DeleteGoal';
 import { EntryToast, type Komunikat } from '@/ui/components/EntryToast';
 import { LoadState } from '@/ui/components/LoadState';
+import { ReminderStatus } from '@/ui/components/ReminderStatus';
 import { StaleBanner } from '@/ui/components/StaleBanner';
 import { UndoSheet } from '@/ui/components/UndoSheet';
 import { data, liczba, pkt, przypomnienie, zmianaPkt } from '@/ui/format';
@@ -172,6 +173,7 @@ export default function GoalDetailsScreen() {
               <Text style={[text.label, { color: color.text }]}>{wartosc}</Text>
             </View>
           ))}
+          {godz && <ReminderStatus goalId={cel.goal_id} />}
         </View>
 
         <View style={[karta, { gap: space.xs }]}>

@@ -148,6 +148,17 @@ export const S = {
   STATS_BEFORE_FIRST: (data: string) =>
     `W tym okresie nie było jeszcze celów. Pierwszy cel powstał ${data}.`,
   STATS_FILTER: (cel: string) => `Tylko „${cel}”`,
+
+  // Przypomnienia (F18–F20, NF10; ICK 10c)
+  CHANNEL_REMINDERS: 'Przypomnienia',
+  REMINDER_BODY: 'Pora na dzisiejszy krok. Po wszystkim zalicz cel w aplikacji.',
+  REMINDER_NO_PERMISSION: 'Przypomnienie nieaktywne – brak zgody na powiadomienia',
+  ACTION_OPEN_SETTINGS: 'Otwórz ustawienia telefonu',
+  ACTION_ENABLE_NOTIFICATIONS: 'Włącz powiadomienia',
+  REMINDER_NOT_SET:
+    'Nie udało się ustawić przypomnienia. Spróbujemy ponownie przy następnym uruchomieniu.',
+  REMINDERS_NOT_SET:
+    'Nie udało się ustawić przypomnień. Spróbujemy ponownie przy następnym uruchomieniu.',
   ACTION_ALL_GOALS: 'Pokaż wszystkie cele',
   ERROR_LOAD_STATS: 'Nie udało się pobrać statystyk',
 
