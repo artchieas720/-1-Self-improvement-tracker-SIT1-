@@ -1,21 +1,21 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { mozeCofnac } from '@/domain/doba';
-import { policz, ustawZaliczenie } from '@/domain/postep';
-import { isNetworkError } from '@/logic/authErrors';
+import { policz } from '@/domain/postep';
 import { usePostep, useZmianaWpisu, type ZmianaWpisu } from '@/logic/usePostep';
 import { Button } from '@/ui/components/Button';
+import { Chip } from '@/ui/components/Chip';
+import { EntryToast, type Komunikat, niezapisany } from '@/ui/components/EntryToast';
 import { GoalRow } from '@/ui/components/GoalRow';
+import { LoadState } from '@/ui/components/LoadState';
 import { Sheet } from '@/ui/components/Sheet';
-import { Toast } from '@/ui/components/Toast';
-import { godzina, liczba, pkt, zmianaPkt } from '@/ui/format';
+import { StaleBanner } from '@/ui/components/StaleBanner';
+import { UndoSheet } from '@/ui/components/UndoSheet';
+import { liczba, pkt, zmianaPkt } from '@/ui/format';
 import { S } from '@/ui/strings.pl';
 import { useTheme } from '@/ui/ThemeContext';
-
-type Komunikat = { zmiana: ZmianaWpisu; error?: unknown };
 
 export default function StartScreen() {
   const { color, text, space, size } = useTheme();
@@ -29,33 +29,13 @@ export default function StartScreen() {
 
   const karta = { backgroundColor: color.surface, borderRadius: space.l, padding: space.m };
 
-  if (!postep) {
-    return (
-      <SafeAreaView
-        style={{ flex: 1, justifyContent: 'center', paddingHorizontal: size.screenMargin }}
-      >
-        {isError ? (
-          <View style={[karta, { gap: space.s }]}>
-            <Text accessibilityRole="alert" style={[text.body, { color: color.error }]}>
-              {`⚠ ${S.ERROR_LOAD}`}
-            </Text>
-            <Button title={S.ACTION_RETRY} onPress={() => refetch()} />
-          </View>
-        ) : (
-          <ActivityIndicator color={color.text} />
-        )}
-      </SafeAreaView>
-    );
-  }
+  if (!postep) return <LoadState isError={isError} onRetry={() => refetch()} />;
 
   const wynik = policz(postep, dzis);
   const [calkowita, ulamek] = liczba(wynik.ogolny).split(',');
-  const celKomunikatu = wynik.cele.find((c) => c.goal_id === komunikat?.zmiana.goalId);
-  // Zapis mógł dotrzeć mimo zgubionej odpowiedzi; gdy odczyt to pokaże, błąd zmienia się w potwierdzenie.
-  const niezapisane = !!komunikat?.error && celKomunikatu?.today_done !== komunikat.zmiana.done;
   const komplet =
     !!komunikat?.zmiana.done &&
-    !niezapisane &&
+    !niezapisany(komunikat, wynik.cele) &&
     wToku.length === 0 &&
     wynik.zaliczone === wynik.cele.length;
 
@@ -105,14 +85,7 @@ export default function StartScreen() {
           </View>
         </View>
 
-        {nieaktualneOd && (
-          <View style={karta}>
-            <Text style={[text.body, { color: color.error }]}>
-              {`⚠ ${S.STALE(godzina(nieaktualneOd))}`}
-            </Text>
-            <Button variant="text" title={S.ACTION_RETRY} onPress={() => refetch()} />
-          </View>
-        )}
+        {nieaktualneOd && <StaleBanner od={nieaktualneOd} onRetry={() => refetch()} />}
 
         {wynik.cele.length === 0 ? (
           <View style={[karta, { gap: space.m, padding: space.l }]}>
@@ -145,9 +118,7 @@ export default function StartScreen() {
                   zmianaDzis={c.zmianaDzis}
                   done={c.today_done}
                   saving={wToku.includes(c.goal_id)}
-                  onOpen={() =>
-                    router.push({ pathname: '/goal/[id]/edit', params: { id: c.goal_id } })
-                  }
+                  onOpen={() => router.push({ pathname: '/goal/[id]', params: { id: c.goal_id } })}
                   onComplete={() => wyslij({ ...wpis, done: true })}
                   onUndo={() => setCofany({ ...wpis, done: false })}
                 />
@@ -158,9 +129,14 @@ export default function StartScreen() {
       </ScrollView>
 
       {komunikat && !komplet && (
-        <Toast
-          key={`${komunikat.zmiana.goalId}-${komunikat.zmiana.done}-${niezapisane}`}
-          {...trescKomunikatu(komunikat)}
+        <EntryToast
+          komunikat={komunikat}
+          cele={wynik.cele}
+          onRetry={wyslij}
+          onUndo={(z) => {
+            setKomunikat(null);
+            setCofany({ ...z, done: false });
+          }}
           onClose={() => setKomunikat(null)}
         />
       )}
@@ -177,92 +153,15 @@ export default function StartScreen() {
         </Sheet>
       )}
 
-      {cofany && trescCofania(cofany)}
-    </SafeAreaView>
-  );
-
-  function trescKomunikatu({ zmiana, error }: Komunikat) {
-    if (niezapisane) {
-      return {
-        error: true,
-        title: isNetworkError(error) ? S.ERROR_NOT_SAVED_NETWORK : S.ERROR_NOT_SAVED,
-        body: S.NOT_SAVED_BODY(zmiana.name),
-        action: { title: S.ACTION_RETRY, onPress: () => wyslij(zmiana) },
-      };
-    }
-    if (!zmiana.done) return { title: S.UNDONE(zmiana.name) };
-    return {
-      title: S.SAVED(zmiana.name, zmianaPkt(celKomunikatu?.zmianaDzis ?? 0)),
-      action: {
-        title: S.ACTION_UNDO_TODAY,
-        onPress: () => {
-          setKomunikat(null);
-          setCofany({ ...zmiana, done: false });
-        },
-      },
-    };
-  }
-
-  function trescCofania(zmiana: ZmianaWpisu) {
-    const zamknij = () => setCofany(null);
-    if (!mozeCofnac(zmiana.dzis, dzis)) {
-      return (
-        <Sheet title={S.UNDO_CLOSED_TITLE} onClose={zamknij}>
-          <Text style={[text.body, { color: color.text, textAlign: 'center' }]}>
-            {S.UNDO_CLOSED_BODY}
-          </Text>
-          <Button title={S.ACTION_UNDERSTOOD} onPress={zamknij} />
-        </Sheet>
-      );
-    }
-    const po = policz(ustawZaliczenie(postep!, zmiana.goalId, dzis, false), dzis);
-    const wskaznikW = (w: typeof wynik) =>
-      pkt(w.cele.find((c) => c.goal_id === zmiana.goalId)?.wskaznik ?? 100);
-    return (
-      <Sheet title={S.UNDO_TITLE} onClose={zamknij}>
-        <Text style={[text.label, { color: color.text, textAlign: 'center' }]}>{zmiana.name}</Text>
-        {[
-          [S.METRIC_GOAL, wskaznikW(wynik), wskaznikW(po)],
-          [S.METRIC_OVERALL, pkt(wynik.ogolny), pkt(po.ogolny)],
-          [S.METRIC_SATURATION, `${wynik.kolory}%`, `${po.kolory}%`],
-        ].map(([nazwa, przed, potem]) => (
-          <View
-            key={nazwa}
-            accessible
-            style={{ flexDirection: 'row', justifyContent: 'space-between' }}
-          >
-            <Text style={[text.body, { color: color.textSecondary }]}>{nazwa}</Text>
-            <Text style={[text.label, { color: color.text }]}>{`${przed} → ${potem}`}</Text>
-          </View>
-        ))}
-        <Text style={[text.caption, { color: color.textSecondary, textAlign: 'center' }]}>
-          {S.UNDO_BODY}
-        </Text>
-        <Button
-          title={S.ACTION_UNDO_TODAY}
-          onPress={() => {
-            zamknij();
-            wyslij(zmiana);
-          }}
+      {cofany && (
+        <UndoSheet
+          zmiana={cofany}
+          postep={postep}
+          dzis={dzis}
+          onConfirm={wyslij}
+          onClose={() => setCofany(null)}
         />
-        <Button variant="text" color={color.text} title={S.ACTION_KEEP} onPress={zamknij} />
-      </Sheet>
-    );
-  }
-}
-
-function Chip({ tekst, kolor, tlo }: { tekst: string; kolor: string; tlo: string }) {
-  const { text, space } = useTheme();
-  return (
-    <View
-      style={{
-        backgroundColor: tlo,
-        borderRadius: space.m,
-        paddingHorizontal: space.m,
-        paddingVertical: space.s,
-      }}
-    >
-      <Text style={[text.caption, { color: kolor }]}>{tekst}</Text>
-    </View>
+      )}
+    </SafeAreaView>
   );
 }

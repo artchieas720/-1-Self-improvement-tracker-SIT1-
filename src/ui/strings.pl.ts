@@ -73,6 +73,35 @@ export const S = {
   DAY_DONE_TITLE: 'Dzień zaliczony!',
   DAY_DONE_BODY: 'Gdy zrobisz przerwę, kolory zaczną powoli gasnąć, ale nie spadną poniżej połowy.',
   ACTION_CLOSE: 'Zamknij',
+  ACTION_BACK: 'Wróć',
+
+  // Cele i szczegóły celu (F08, F10, F12; ICK 09, 09a, 11)
+  GOAL_DETAILS: 'Szczegóły celu',
+  GOAL_MENU: (cel: string) => `Opcje celu „${cel}”`,
+  ACTION_CHANGE_REMINDER: 'Zmień przypomnienie',
+  REMINDER_AT: (godzina: string) => `Przypomnienie ${godzina}`,
+  REMINDER_NONE: 'Bez przypomnienia',
+  GOAL_SINCE: (data: string) => `Od ${data}`,
+  SINCE_START: (zmiana: string) => `${zmiana} od startu`,
+  COUNT_DONE: 'Wykonania',
+  COUNT_MISSED: 'Pominięcia',
+  FIELD_REMINDER: 'Przypomnienie',
+  FIELD_SINCE: 'Cel od',
+  RECENT_ENTRIES: 'Ostatnie wpisy',
+  ENTRY_DONE: 'Wykonanie',
+  ENTRY_MISSED: 'Pominięcie',
+  ENTRIES_EMPTY:
+    'Nie ma jeszcze wpisów. Pojawią się po pierwszym zaliczeniu albo po zakończonej dobie.',
+  ERROR_LOAD_ENTRIES: 'Nie udało się pobrać wpisów',
+  GOAL_NOT_FOUND: 'Tego celu już nie ma',
+  DELETE_GOAL_TITLE: 'Usunąć cel?',
+  DELETE_GOAL_BODY: (cel: string) =>
+    `„${cel}” zniknie razem ze wszystkimi wpisami. Tego nie da się cofnąć. Wskaźnik ogólny i Kolory przeliczą się z pozostałych celów.`,
+  ACTION_DELETE_LOADING: 'Usuwanie…',
+  ERROR_NOT_DELETED_NETWORK: 'Nie usunięto – brak połączenia',
+  ERROR_NOT_DELETED: 'Nie usunięto – coś poszło nie tak',
+  NOT_DELETED_BODY: 'Cel i jego wpisy zostają bez zmian.',
+  DELETED: (cel: string) => `Usunięto cel „${cel}”`,
 
   // Formularz celu (F05, F07; ICK 10, 10a–10c)
   NEW_GOAL_TITLE: 'Nowy cel',

@@ -2,7 +2,7 @@
 import { supabase } from '@/data/supabase';
 import type { PolaCelu } from '@/domain/cel';
 import { brakujaceDoby, type Doba } from '@/domain/doba';
-import type { Cel, Postep } from '@/domain/postep';
+import type { Cel, Postep, Wpis } from '@/domain/postep';
 
 const DUPLIKAT = '23505';
 
@@ -78,4 +78,26 @@ export async function zmienCel(id: string, pola: PolaCelu) {
     .select('id')
     .single();
   if (error) throw error;
+}
+
+/**
+ * F08. Wpisy celu usuwa kaskada w bazie. Celu, którego już nie ma, nie traktujemy jako błędu:
+ * ponowienie po zgubionej odpowiedzi kończy się sukcesem.
+ */
+export async function usunCel(id: string) {
+  const { error } = await supabase.from('goals').delete().eq('id', id);
+  if (error) throw error;
+}
+
+/** Ostatnie zakończone doby celu (ICK 09). Dzisiejszy stan zna już `pobierzPostep`. */
+export async function pobierzStarszeWpisy(goalId: string, dzis: Doba, ile: number) {
+  const { data, error } = await supabase
+    .from('entries')
+    .select('day, type')
+    .eq('goal_id', goalId)
+    .lt('day', dzis)
+    .order('day', { ascending: false })
+    .limit(ile);
+  if (error) throw error;
+  return data as Wpis[];
 }

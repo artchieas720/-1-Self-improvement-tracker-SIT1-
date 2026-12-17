@@ -37,7 +37,7 @@ export function GoalRow(p: Props) {
     >
       <Pressable
         accessibilityRole="button"
-        accessibilityHint={S.EDIT_GOAL_TITLE}
+        accessibilityHint={S.GOAL_DETAILS}
         onPress={p.onOpen}
         style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.s }}
       >
