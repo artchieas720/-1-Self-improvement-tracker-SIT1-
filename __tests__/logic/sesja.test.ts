@@ -1,5 +1,20 @@
 // Ekran po utracie sesji: logowanie po wylogowaniu (F02 kryt. 4), powitanie po usunięciu konta (F04).
-import { pokazLogowanie } from '@/logic/sesja';
+import { pokazLogowanie, sesjaPoZdarzeniu } from '@/logic/sesja';
+
+describe('sesja po zdarzeniu', () => {
+  it('start bez sieci z wygasłym tokenem nie wylogowuje (F02 kryt. 3)', () => {
+    expect(sesjaPoZdarzeniu('zapisana', 'INITIAL_SESSION', null)).toBe('zapisana');
+  });
+
+  it('bez zapisanej sesji start pozostaje bez sesji', () => {
+    expect(sesjaPoZdarzeniu(null, 'INITIAL_SESSION', null)).toBeNull();
+  });
+
+  it('wylogowanie i odrzucony token kończą sesję, a odświeżona zastępuje starą', () => {
+    expect(sesjaPoZdarzeniu('zapisana', 'SIGNED_OUT', null)).toBeNull();
+    expect(sesjaPoZdarzeniu('zapisana', 'TOKEN_REFRESHED', 'nowa')).toBe('nowa');
+  });
+});
 
 describe('ekran bez sesji', () => {
   it('wylogowanie prowadzi na logowanie', () => {

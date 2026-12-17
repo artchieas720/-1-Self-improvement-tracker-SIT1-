@@ -2,8 +2,8 @@ import type { Session } from '@supabase/supabase-js';
 import { createContext, type ReactNode, useContext, useEffect, useState } from 'react';
 
 import { queryClient } from '@/data/queryClient';
-import { supabase } from '@/data/supabase';
-import { pokazLogowanie } from '@/logic/sesja';
+import { supabase, zapisanaSesja } from '@/data/supabase';
+import { pokazLogowanie, sesjaPoZdarzeniu } from '@/logic/sesja';
 
 type SessionState = {
   session: Session | null;
@@ -42,16 +42,27 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   });
 
   useEffect(() => {
-    // onAuthStateChange emituje INITIAL_SESSION z sesją odczytaną z AsyncStorage, a potem każdą zmianę.
+    // Zapisana sesja od razu wpuszcza do aplikacji, także bez sieci; token odświeży się w tle.
+    void zapisanaSesja().then(
+      (session) =>
+        session && setState((prev) => (prev.loading ? { ...prev, session, loading: false } : prev)),
+    );
+    // onAuthStateChange emituje INITIAL_SESSION po próbie odświeżenia tokenu, a potem każdą zmianę.
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_OUT') queryClient.clear(); // dane konta nie zostają w pamięci
       const poUsunieciu = poUsunieciuKonta;
       if (event === 'SIGNED_OUT') poUsunieciuKonta = false;
-      setState((prev) => ({
-        session,
-        loading: false,
-        signedOut: pokazLogowanie(prev.signedOut, event, !!session, poUsunieciu),
-      }));
+      // Odczyty, które padły bez ważnego tokenu, ponawiamy, gdy tylko token wróci.
+      if (event === 'TOKEN_REFRESHED')
+        void queryClient.refetchQueries({ predicate: (q) => q.state.status === 'error' });
+      setState((prev) => {
+        const nowa = sesjaPoZdarzeniu(prev.session, event, session);
+        return {
+          session: nowa,
+          loading: false,
+          signedOut: pokazLogowanie(prev.signedOut, event, !!nowa, poUsunieciu),
+        };
+      });
     });
     return () => data.subscription.unsubscribe();
   }, []);
