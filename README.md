@@ -18,7 +18,7 @@ Projekt zespołu Gr52 (PJATK Gdańsk, semestr 5 SN): **BYT** – działająca ap
 | Backend | Supabase (region UE): Auth e-mail + hasło, PostgreSQL z RLS, Edge Function `delete-account` |
 | Dane | `@supabase/supabase-js`, TanStack Query (optymistyczne mutacje, limit 10 s) |
 | Powiadomienia | `expo-notifications` przez adapter `NotificationService`, mapa `goalId → notificationId` w AsyncStorage |
-| Testy | Jest + React Native Testing Library (`src/domain` ≥ 80% linii) |
+| Testy | Jest (`src/domain` ≥ 80% linii), Edge Function w `deno test` |
 | Jakość | ESLint, Prettier, `tsc --noEmit`, GitHub Actions |
 | Build | EAS Build → APK (Android); iOS w Expo Go / symulatorze (K-08) |
 
@@ -55,6 +55,8 @@ Ustawienia projektów `sit1-dev` i `sit1-prod` w panelu Supabase (raz, przy zak�
 | `npm run typecheck` | sprawdzenie typów |
 | `npm test` | testy jednostkowe (domena) |
 | `npm run seed` | konto demonstracyjne w stanie A (dane poniżej) na `sit1-dev`; najpierw załóż w aplikacji konto `ola@przyklad.test`. Kasuje cele Oli i tworzy je od nowa, z datami liczonymi od dziś |
+| `npm run seed:perf` | konto `wydajnosc@przyklad.test` ze 100 celami i 10 000 wpisów do testu szybkości NF07 ([docs/TEST_WYDAJNOSCI.md](docs/TEST_WYDAJNOSCI.md)); najpierw załóż to konto w aplikacji |
+| `npx supabase functions deploy delete-account` | wgranie Edge Function usuwającej konto (F04) na `sit1-dev` |
 | `npx eas-cli@latest build -p android --profile preview` | APK do testów (opis niżej) |
 
 ---
@@ -109,15 +111,17 @@ app/
   goal/new.tsx             10 Nowy cel
   goal/[id]/index.tsx      09 Szczegóły celu
   goal/[id]/edit.tsx       10c Edycja celu
-  history.tsx              13 Historia: kalendarz ✓ / ✕
-  help.tsx                 16 Jak działa wskaźnik
+  history.tsx              13 Historia: kalendarz ✓ / ✕ (C8, jeszcze nie ma)
+  help.tsx                 16 Jak liczymy postęp
 src/
   domain/                  czyste funkcje TS, zero importów RN i Supabase
   logic/                   hooki koordynujące
   data/                    repozytoria supabase-js, TanStack Query, NotificationService
   ui/                      komponenty, ThemeContext, strings.pl.ts (słownik NF12)
-supabase/migrations/       schemat, RLS, wyzwalacze, funkcje get_goals_summary / get_daily_done_days
-supabase/functions/delete-account/
+supabase/migrations/       schemat, RLS, wyzwalacze, funkcje get_goals_summary / get_daily_done_days / get_period_summary
+supabase/functions/delete-account/   usunięcie konta: index.ts, testy w index.test.ts
+supabase/demo-ola.sql, perf-100x100.sql   dane testowe (npm run seed, npm run seed:perf)
+docs/TEST_WYDAJNOSCI.md    procedura i wyniki testu szybkości NF07
 __tests__/
 ```
 
@@ -184,7 +188,14 @@ public.entries (id uuid PK, goal_id uuid, user_id uuid,
 
 - RLS: `user_id = auth.uid()` dla odczytu i zapisu.
 - Wskaźników i Kolorów **nie przechowujemy** – liczy je `src/domain` z liczników zwracanych przez `get_goals_summary(p_today)` i `get_daily_done_days()`. `get_goals_summary` zwraca też `known_days` (daty wpisów) dla celów, którym brakuje pominięć; brakujące doby wyznacza `brakujaceDoby`.
+- Statystyki (F16) liczy `get_period_summary(p_from, p_to)`: wykonania i pominięcia każdego celu w okresie. Granice tygodnia (od poniedziałku), miesiąca i roku wyznacza `src/domain/okres.ts`.
 - Nowa tabela wymaga w migracji jawnego `GRANT … TO authenticated`; bez niego API zwraca 42501.
+
+### Edge Function `delete-account` (F04)
+
+- Kogo usunąć, funkcja bierze wyłącznie ze sprawdzonego tokenu z nagłówka `Authorization`; żadnego id z treści żądania. Odpowiedzi: 200 usunięto, 401 zły token albo konta już nie ma, 500 błąd.
+- Klucz serwisowy czyta ze zmiennych, które Supabase ustawia funkcji sam: `SUPABASE_SECRET_KEYS` (klucz `default`), a w projektach na starszych kluczach `SUPABASE_SERVICE_ROLE_KEY`. Nie trzeba niczego dopisywać w sekretach.
+- Testy (Deno, bez prawdziwego Supabase): `cd supabase/functions/delete-account && npx deno test --allow-env`.
 
 ---
 
