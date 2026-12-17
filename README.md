@@ -55,7 +55,41 @@ Ustawienia projektów `sit1-dev` i `sit1-prod` w panelu Supabase (raz, przy zak�
 | `npm run typecheck` | sprawdzenie typów |
 | `npm test` | testy jednostkowe (domena) |
 | `npm run seed` | konto demonstracyjne w stanie A (dane poniżej) na `sit1-dev`; najpierw załóż w aplikacji konto `ola@przyklad.test`. Kasuje cele Oli i tworzy je od nowa, z datami liczonymi od dziś |
-| `eas build -p android --profile preview` | APK do testów |
+| `npx eas-cli@latest build -p android --profile preview` | APK do testów (opis niżej) |
+
+---
+
+## APK (Android)
+
+### Instalacja – dla testera
+
+1. Na telefonie z Androidem otwórz link do aplikacji, który dostaniesz od zespołu (strona expo.dev z przyciskiem **Install**). Możesz też zeskanować aparatem kod QR z tej strony.
+2. Dotknij **Install**, a potem otwórz pobrany plik `.apk`.
+3. Telefon zapyta, czy zezwolić przeglądarce na instalowanie aplikacji. Włącz **Zezwalaj z tego źródła**, wróć i dotknij **Zainstaluj**. Gdy pojawi się ostrzeżenie Play Protect, wybierz **Zainstaluj mimo to**: aplikacji nie ma w Sklepie Play.
+4. Otwórz aplikację **1%** i załóż konto: dowolny e-mail i hasło z co najmniej 8 znakami. E-maila nie trzeba potwierdzać.
+5. Przy pierwszym zapisie celu z godziną przypomnienia telefon zapyta o zgodę na powiadomienia. Bez zgody aplikacja działa, tylko przypomnienia nie przychodzą.
+
+Odinstalowanie: przytrzymaj ikonę i wybierz **Odinstaluj**. Konto razem z danymi usuwasz w aplikacji: Profil → Usuń konto.
+
+### Budowanie – dla zespołu
+
+Potrzebne jest konto Expo (expo.dev); buduje Artur (SPRINT_C, C7). Adres Supabase i klucz publiczny idą do zmiennych EAS, bo plik `.env` nie trafia ani do repozytorium, ani do buildu.
+
+```bash
+npx eas-cli@latest login
+npx eas-cli@latest init    # raz: łączy projekt z kontem Expo i dopisuje projectId do app.json – zacommituj tę zmianę
+npx eas-cli@latest env:set --environment preview --visibility plaintext --name EXPO_PUBLIC_SUPABASE_URL --value https://<projekt>.supabase.co
+npx eas-cli@latest env:set --environment preview --visibility plaintext --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value <klucz publiczny>
+npx eas-cli@latest build -p android --profile preview
+```
+
+- Profil `preview` w `eas.json`: plik APK, dystrybucja wewnętrzna, zmienne ze środowiska `preview` w EAS.
+- Po zakończeniu buildu EAS pokazuje link i kod QR. Ten link dostają testerzy (punkt 1 wyżej).
+- Do zmiennych `EXPO_PUBLIC_*` wpisujesz tylko adres projektu i klucz publiczny. Wszystko z tym przedrostkiem da się odczytać ze zbudowanej aplikacji, więc klucz `service_role` / `secret` nigdy tam nie trafia.
+- Starsze wersje EAS CLI mają `env:create` zamiast `env:set`, z tymi samymi opcjami.
+- Identyfikator aplikacji to `pl.pjatk.gr52.sit1` (`android.package` w `app.json`). Jeśli chcecie inny, zmieńcie go przed pierwszym buildem: później zmiana oznacza nową aplikację na telefonach.
+- APK łączy się z projektem, którego adres wpiszesz w zmiennych, czyli na razie z SIT1-Dev. Projekt `sit1-prod` trzeba założyć przed pilotażem (SPRINT_C, „Do ustalenia”).
+- Po buildzie: scenariusze S1–S5 na telefonie z Androidem i na emulatorze, przypomnienie także po restarcie telefonu, oraz test szybkości z [docs/TEST_WYDAJNOSCI.md](docs/TEST_WYDAJNOSCI.md).
 
 ---
 

@@ -10,6 +10,7 @@
       "supportsTablet": false
     },
     "android": {
+      "package": "pl.pjatk.gr52.sit1",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
