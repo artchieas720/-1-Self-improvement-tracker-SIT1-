@@ -4,6 +4,7 @@ import { AppState } from 'react-native';
 
 import {
   cofnijWykonanie,
+  pobierzLicznikiOkresu,
   pobierzPostep,
   pobierzStarszeWpisy,
   usunCel,
@@ -112,6 +113,19 @@ export function useStarszeWpisy(goalId: string, dzis: Doba, postepGotowy: boolea
   return useQuery({
     queryKey: ['postep', userId, dzis, 'wpisy', goalId],
     queryFn: () => pobierzStarszeWpisy(goalId, dzis, OSTATNIE_WPISY),
+    enabled: !!userId && postepGotowy,
+  });
+}
+
+/**
+ * Liczniki okresu do Statystyk (F16). Klucz pod ['postep'], więc odświeża się po każdym zapisie;
+ * `dzis` w kluczu odświeża je po północy. Czeka na `usePostep`, bo ono dopisuje pominięcia (F11).
+ */
+export function useLicznikiOkresu(od: Doba, doDnia: Doba, dzis: Doba, postepGotowy: boolean) {
+  const userId = useSession().session?.user.id;
+  return useQuery({
+    queryKey: ['postep', userId, dzis, 'okres', od, doDnia],
+    queryFn: () => pobierzLicznikiOkresu(od, doDnia),
     enabled: !!userId && postepGotowy,
   });
 }

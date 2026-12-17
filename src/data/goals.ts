@@ -2,6 +2,7 @@
 import { supabase } from '@/data/supabase';
 import type { PolaCelu } from '@/domain/cel';
 import { brakujaceDoby, type Doba } from '@/domain/doba';
+import type { LicznikiCelu } from '@/domain/okres';
 import type { Cel, Postep, Wpis } from '@/domain/postep';
 
 const DUPLIKAT = '23505';
@@ -87,6 +88,13 @@ export async function zmienCel(id: string, pola: PolaCelu) {
 export async function usunCel(id: string) {
   const { error } = await supabase.from('goals').delete().eq('id', id);
   if (error) throw error;
+}
+
+/** F16, NF07. Liczniki każdego celu w okresie [od, do] liczy baza, bez pobierania wpisów. */
+export async function pobierzLicznikiOkresu(od: Doba, doDnia: Doba) {
+  const { data, error } = await supabase.rpc('get_period_summary', { p_from: od, p_to: doDnia });
+  if (error) throw error;
+  return data as LicznikiCelu[];
 }
 
 /** Ostatnie zakończone doby celu (ICK 09). Dzisiejszy stan zna już `pobierzPostep`. */

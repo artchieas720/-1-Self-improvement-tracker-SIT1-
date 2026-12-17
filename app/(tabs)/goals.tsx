@@ -136,6 +136,14 @@ export default function CeleScreen() {
                         onPress={() => edytuj(c.goal_id)}
                       />
                       <Akcja
+                        tytul={S.ACTION_GOAL_STATS}
+                        kolor={color.text}
+                        onPress={() => {
+                          setMenu(null);
+                          router.navigate({ pathname: '/stats', params: { goal: c.goal_id } });
+                        }}
+                      />
+                      <Akcja
                         tytul={S.ACTION_DELETE_GOAL}
                         kolor={color.error}
                         onPress={() => setUsuwany({ goalId: c.goal_id, name: c.name })}
