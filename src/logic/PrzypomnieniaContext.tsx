@@ -34,8 +34,8 @@ const WSPIERANE = Platform.OS !== 'web';
 
 /**
  * Przypomnienia o celach (F18–F20, I03). Po każdej zmianie nazw lub godzin w danych z usePostep
- * (start, logowanie, dodanie, edycja, usunięcie) uzgadnia powiadomienia z celami. Wylogowanie
- * i usunięcie konta kasują wszystkie. Wywołania idą po kolei, więc nic się nie dubluje.
+ * (start, logowanie, dodanie, edycja, usunięcie) i po włączeniu zgody uzgadnia powiadomienia
+ * z celami. Wylogowanie i usunięcie konta kasują wszystkie. Wywołania idą po kolei, więc nic się nie dubluje.
  */
 export function PrzypomnieniaProvider({ children }: { children: ReactNode }) {
   const { session, loading } = useSession();
@@ -49,15 +49,17 @@ export function PrzypomnieniaProvider({ children }: { children: ReactNode }) {
     ? JSON.stringify(postep.cele.map((c) => [c.goal_id, c.name, c.reminder_time]))
     : null;
 
+  // Bez zgody iOS ignoruje planowanie i anulowanie, a po jej włączeniu przywraca starą listę.
+  // Dlatego uzgadniamy dopiero ze zgodą: mapa nie zapisze wtedy zmian, których system nie przyjął.
   useEffect(() => {
-    if (!WSPIERANE || !klucz) return;
+    if (!WSPIERANE || !klucz || zgoda !== 'jest') return;
     const cele = (JSON.parse(klucz) as [string, string, string | null][]).map(
       ([goal_id, name, reminder_time]): CelDoPrzypomnienia => ({ goal_id, name, reminder_time }),
     );
     void wKolejce(() => uzgodnij(cele, uslugaPowiadomien, magazynPrzypomnien)).then((w) =>
       setNieudane(w.nieudane),
     );
-  }, [klucz, proba]);
+  }, [klucz, proba, zgoda]);
 
   useEffect(() => {
     if (!WSPIERANE || loading || session) return;
@@ -65,7 +67,7 @@ export function PrzypomnieniaProvider({ children }: { children: ReactNode }) {
       () => setNieudane([]),
       () => undefined,
     );
-  }, [loading, session]);
+  }, [loading, session, zgoda]); // `zgoda`: przypomnienia przywrócone po wylogowaniu też kasujemy
 
   // Zgoda przy starcie i po powrocie z ustawień telefonu; samo odczytanie o nic nie pyta.
   useEffect(() => {
