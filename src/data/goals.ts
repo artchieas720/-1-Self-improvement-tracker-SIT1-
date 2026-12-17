@@ -1,4 +1,5 @@
 // Kontrakty I02: odczyt agregujący, pominięcia, zapis i cofnięcie wykonania, zapis celu.
+import { zmierz } from '@/data/pomiar';
 import { supabase } from '@/data/supabase';
 import type { PolaCelu } from '@/domain/cel';
 import { brakujaceDoby, type Doba } from '@/domain/doba';
@@ -13,9 +14,21 @@ async function podsumowanie(dzis: Doba) {
   return data as (Cel & { known_days: Doba[] | null })[];
 }
 
+async function dniZWykonaniem() {
+  const { data, error } = await supabase.rpc('get_daily_done_days');
+  if (error) throw error;
+  return data as Doba[];
+}
+
 /** Odczyt postępu; przy okazji dopisuje pominięcia za zakończone doby (I02-F11, idempotentnie). */
-export async function pobierzPostep(userId: string, dzis: Doba): Promise<Postep> {
-  let cele = await podsumowanie(dzis);
+export function pobierzPostep(userId: string, dzis: Doba): Promise<Postep> {
+  return zmierz('postęp', () => odczytajPostep(userId, dzis));
+}
+
+async function odczytajPostep(userId: string, dzis: Doba): Promise<Postep> {
+  // Pominięcia nie zmieniają dni z wykonaniem, więc oba odczyty idą naraz (NF07: jedno czekanie mniej).
+  const [pierwsze, dni] = await Promise.all([podsumowanie(dzis), dniZWykonaniem()]);
+  let cele = pierwsze;
   const pominiecia = cele.flatMap((c) =>
     c.known_days
       ? brakujaceDoby(
@@ -32,9 +45,7 @@ export async function pobierzPostep(userId: string, dzis: Doba): Promise<Postep>
     if (error) throw error;
     cele = await podsumowanie(dzis);
   }
-  const { data, error } = await supabase.rpc('get_daily_done_days');
-  if (error) throw error;
-  return { cele, dniZWykonaniem: data as Doba[] };
+  return { cele, dniZWykonaniem: dni };
 }
 
 /** I02-F09. Duplikat znaczy, że wcześniejsza próba dotarła do bazy, więc to sukces. */
@@ -91,10 +102,12 @@ export async function usunCel(id: string) {
 }
 
 /** F16, NF07. Liczniki każdego celu w okresie [od, do] liczy baza, bez pobierania wpisów. */
-export async function pobierzLicznikiOkresu(od: Doba, doDnia: Doba) {
-  const { data, error } = await supabase.rpc('get_period_summary', { p_from: od, p_to: doDnia });
-  if (error) throw error;
-  return data as LicznikiCelu[];
+export function pobierzLicznikiOkresu(od: Doba, doDnia: Doba) {
+  return zmierz('statystyki', async () => {
+    const { data, error } = await supabase.rpc('get_period_summary', { p_from: od, p_to: doDnia });
+    if (error) throw error;
+    return data as LicznikiCelu[];
+  });
 }
 
 /** Ostatnie zakończone doby celu (ICK 09). Dzisiejszy stan zna już `pobierzPostep`. */

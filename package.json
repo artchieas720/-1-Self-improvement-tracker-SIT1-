@@ -38,7 +38,8 @@
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
     "test": "jest",
-    "seed": "npx supabase db query --remote --file supabase/demo-ola.sql"
+    "seed": "npx supabase db query --remote --file supabase/demo-ola.sql",
+    "seed:perf": "npx supabase db query --remote --file supabase/perf-100x100.sql"
   },
   "private": true,
   "jest": {
