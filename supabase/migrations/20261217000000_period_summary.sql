@@ -18,3 +18,6 @@ RETURNS TABLE (
     GROUP BY g.id
     ORDER BY g.created_at;
 $$;
+
+-- Jawnie, bo projekt Supabase może nie nadawać uprawnień nowym obiektom sam (jak przy tabelach).
+GRANT EXECUTE ON FUNCTION public.get_period_summary(date, date) TO authenticated;
