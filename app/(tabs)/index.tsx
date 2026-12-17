@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { policz } from '@/domain/postep';
@@ -54,7 +54,24 @@ export default function StartScreen() {
           gap: space.l,
         }}
       >
-        <View style={{ alignItems: 'flex-end' }}>
+        <View
+          style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
+        >
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={S.HELP_OPEN}
+            onPress={() => router.push('/help')}
+            style={{
+              width: size.minTouch,
+              height: size.minTouch,
+              borderRadius: size.minTouch / 2,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: color.surface,
+            }}
+          >
+            <Text style={[text.h2, { color: color.text }]}>?</Text>
+          </Pressable>
           <Button
             variant="text"
             color={color.text}

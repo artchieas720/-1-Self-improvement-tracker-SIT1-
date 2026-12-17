@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -69,6 +70,10 @@ export default function ProfilScreen() {
             )}
           </View>
         )}
+
+        <View style={karta}>
+          <Button variant="text" title={S.HELP_TITLE} onPress={() => router.push('/help')} />
+        </View>
 
         <View style={karta}>
           <Text style={[text.caption, { color: color.textSecondary }]}>
