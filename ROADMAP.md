@@ -59,7 +59,7 @@ Stan 15.12: S1, S2, S5 i stan C po 3 dobach przerwy przechodzą w symulatorze iO
 - ◐ Pomoc „Jak liczymy postęp” (16) (Filip) – PB20 · nazwa z SWS; Figmę trzeba poprawić tak samo
 - ◐ Test wydajności 100 celów / 10 000 wpisów ≤ 2 s (Krzysztof) – PB26 · `npm run seed:perf` i [docs/TEST_WYDAJNOSCI.md](docs/TEST_WYDAJNOSCI.md); pomiar na telefonie do zrobienia
 - ◐ APK z EAS (preview), instrukcja w README (Artur) – PB27 · `eas.json` i README gotowe; build na koncie Expo
-- ☐ Jeśli starczy czasu: wykres (F15) i Historia z kalendarzem (13, F17) – PB21, PB22
+- ◐ Jeśli starczy czasu: wykres (F15) i Historia z kalendarzem (13, F17) – PB21, PB22 · zrobione razem z wyglądem z Figmy (niżej)
 
 **Gotowe, gdy:** wszystkie wymagania M działają w APK; zakres zamrożony.
 
@@ -68,6 +68,16 @@ Stan 17.12: kod zadań C1–C7 jest na gałęzi `feature/sprint-c`, jeden commit
 1. Filip: `npx supabase db push --remote` (nowa migracja) i `npx supabase functions deploy delete-account`.
 2. Artur: build APK według README, potem S1–S5 na Androidzie i emulatorze oraz przypomnienia po restarcie telefonu.
 3. Krzysztof: test usunięcia konta na dwóch kontach i 5 pomiarów szybkości.
+
+## Wygląd jak w Figmie (po Sprincie C, przed zamrożeniem 8.01)
+
+Demo robimy na iPhonie (iOS 26), więc tam jest prawdziwe liquid glass (`expo-glass-effect`). Android i starszy iOS dostają ten sam układ z bielą 88% zamiast szkła (SWS F14). SWS ma pierwszeństwo przed Figmą, więc nie robimy: wyszukiwarki, osobnych kolorów celów, Face ID, pola „Imię”, ekranów 04, 05, 14 i 17, dzwonka na Starcie, ustawień godziny, kolorów i języka w Profilu, archiwum celów ani „Nie pamiętasz hasła?” (F03 to C).
+
+- ◐ Start (07, 08): plamy w tle, awatar, „?”, Statystyki, szybkie akcje Zalicz / Dodaj cel / Historia, arkusz „Dzień zaliczony” (Filip) – PB07, PB14 · sprawdzone w symulatorze iOS 26
+- ◐ Pływający szklany pasek zakładek z ikonami i „+” (Filip) – PB14 · sprawdzone w symulatorze iOS 26
+- ◐ Cele (11) z menu z ikonami, Statystyki (12) ze słupkami dni, Profil (15), Szczegóły (09), Pomoc (16), formularz celu (10), logowanie i rejestracja (01–03) (Filip) – PB14 · sprawdzone w symulatorze iOS 26; ekrany logowania bez plam w tle, bo błędy i linki stoją tam wprost na tle
+- ◐ Wykres wskaźnika celu (F15) w Szczegółach i Historia z kalendarzem ✓ / ✕ (13, F17) – PB21, PB22 · sprawdzone w symulatorze; odczyt wpisów przez API ma limit 1000 wierszy (ok. 30 celów na miesiąc)
+- ☐ Próba na iPhonie z iOS 26 i na telefonie z Androidem (Filip, Artur)
 
 ## Pilotaż i odbiór (9–17.01)
 

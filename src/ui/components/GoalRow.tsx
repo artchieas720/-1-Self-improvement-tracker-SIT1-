@@ -1,6 +1,6 @@
-import { Pressable, Text, View } from 'react-native';
+import { Image, Pressable, Text, View } from 'react-native';
 
-import { pkt, zmianaPkt } from '@/ui/format';
+import { pkt, przypomnienie, skrot, zmianaPkt } from '@/ui/format';
 import { S } from '@/ui/strings.pl';
 import { useTheme } from '@/ui/ThemeContext';
 
@@ -20,11 +20,9 @@ type Props = {
 /** Wiersz listy „Dzisiaj” (F06 kryt. 2): nazwa, status na dziś, wskaźnik celu i akcja jednym dotknięciem. */
 export function GoalRow(p: Props) {
   const { color, text, space, size } = useTheme();
-  const status = p.saving
-    ? S.STATUS_SAVING
-    : p.done
-      ? S.STATUS_DONE_TODAY
-      : [S.STATUS_TODO_TODAY, p.reminder?.slice(0, 5)].filter(Boolean).join(' · ');
+  const status = p.saving ? S.STATUS_SAVING : p.done ? S.STATUS_DONE_TODAY : S.STATUS_TODO_TODAY;
+  const godz = przypomnienie(p.reminder);
+  const haczyk = require('../../../assets/icons/check.png');
   return (
     <View
       style={{
@@ -32,24 +30,68 @@ export function GoalRow(p: Props) {
         alignItems: 'center',
         gap: space.s,
         minHeight: size.goalRow,
-        paddingVertical: space.xs,
+        paddingVertical: space.s,
       }}
     >
       <Pressable
         accessibilityRole="button"
         accessibilityHint={S.GOAL_DETAILS}
         onPress={p.onOpen}
-        style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.s }}
+        style={{
+          flex: 1,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: space.s,
+          minHeight: size.minTouch,
+        }}
       >
-        <View style={{ flex: 1 }}>
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={{
+            width: 40,
+            height: 40,
+            borderRadius: 20,
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: color.inicjalyBg,
+          }}
+        >
+          <Text maxFontSizeMultiplier={1.2} style={[text.caption, { color: color.inicjaly }]}>
+            {skrot(p.name)}
+          </Text>
+          {p.done && (
+            <View
+              style={{
+                position: 'absolute',
+                left: 28,
+                top: 28,
+                width: 18,
+                height: 18,
+                borderRadius: 9,
+                borderWidth: 2,
+                borderColor: color.surface,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: color.odznaka,
+              }}
+            >
+              <Image source={haczyk} style={{ width: 10, height: 10 }} />
+            </View>
+          )}
+        </View>
+        <View style={{ flex: 1, gap: 2 }}>
           <Text style={[text.label, { color: color.text }]}>{p.name}</Text>
           <Text style={[text.caption, { color: color.textSecondary }]}>{status}</Text>
         </View>
-        <View style={{ alignItems: 'flex-end' }}>
+        <View style={{ alignItems: 'flex-end', gap: 2 }}>
           <Text style={[text.label, { color: color.text }]}>{pkt(p.wskaznik)}</Text>
-          {p.done && (
-            <Text style={[text.caption, { color: color.success }]}>{zmianaPkt(p.zmianaDzis)}</Text>
-          )}
+          <Text
+            accessibilityLabel={!p.done && godz ? S.REMINDER_AT(godz) : undefined}
+            style={[text.caption, { color: p.done ? color.success : color.textSecondary }]}
+          >
+            {p.done ? zmianaPkt(p.zmianaDzis) : godz ? S.REMINDER_SHORT(godz) : S.DUE_TODAY}
+          </Text>
         </View>
       </Pressable>
       <Pressable
@@ -59,20 +101,28 @@ export function GoalRow(p: Props) {
         disabled={p.saving}
         onPress={p.done ? p.onUndo : p.onComplete}
         style={({ pressed }) => ({
-          width: 80,
+          width: size.minTouch,
           height: size.minTouch,
+          marginRight: -space.xs, // pole dotyku wychodzi na margines karty, koło stoi jak w Figmie
           alignItems: 'center',
           justifyContent: 'center',
-          borderRadius: size.minTouch / 2,
-          borderWidth: 1.5,
-          borderColor: color.primary,
-          backgroundColor: p.done ? color.primary : color.surface,
           opacity: p.saving || pressed ? 0.6 : 1,
         })}
       >
-        <Text style={[text.label, { color: p.done ? color.onPrimary : color.text }]}>
-          {p.done ? '✓' : S.ACTION_COMPLETE_TODAY}
-        </Text>
+        <View
+          style={{
+            width: 32,
+            height: 32,
+            borderRadius: 16,
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderWidth: 2,
+            borderColor: p.done ? color.primary : color.textSecondary,
+            backgroundColor: p.done ? color.primary : color.surface,
+          }}
+        >
+          {p.done && <Image source={haczyk} style={{ width: 16, height: 16 }} />}
+        </View>
       </Pressable>
     </View>
   );

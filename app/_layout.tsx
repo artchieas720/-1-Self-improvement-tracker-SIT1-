@@ -30,6 +30,7 @@ function RootStack() {
         <Stack.Screen name="goal/[id]/index" />
         <Stack.Screen name="goal/[id]/edit" options={{ presentation: 'modal' }} />
         <Stack.Screen name="help" />
+        <Stack.Screen name="history" />
       </Stack.Protected>
       <Stack.Protected guard={!session}>
         <Stack.Screen name="(auth)" />

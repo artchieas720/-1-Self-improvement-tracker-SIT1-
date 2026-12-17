@@ -11,6 +11,9 @@ export const pkt = (x: number) => `${liczba(x)} pkt`;
 /** „+2,2 pkt” / „−1,0 pkt”. */
 export const zmianaPkt = (x: number) => `${x < 0 ? '−' : '+'}${pkt(Math.abs(x))}`;
 
+/** Skrót celu w kółku: dwie pierwsze litery nazwy, „Trening siłowy” → „TR”. */
+export const skrot = (nazwa: string) => [...nazwa].slice(0, 2).join('').toLocaleUpperCase('pl');
+
 export const godzina = (d: Date) =>
   `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 

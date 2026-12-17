@@ -1,10 +1,13 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { IKONY } from '@/ui/ikony';
 import { S } from '@/ui/strings.pl';
+import { plamyDlaKolorow } from '@/ui/tlo';
 import { useTheme } from '@/ui/ThemeContext';
+import { IconButton } from '@/ui/components/IconButton';
 
 /**
  * Pomoc „Jak liczymy postęp” (ICK 16, NF12): wskaźnik celu, wskaźnik ogólny i Kolory.
@@ -24,19 +27,7 @@ export default function HelpScreen() {
         }}
       >
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={S.ACTION_BACK}
-            onPress={wroc}
-            style={{
-              width: size.minTouch,
-              height: size.minTouch,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Text style={[text.h2, { color: color.text }]}>‹</Text>
-          </Pressable>
+          <IconButton ikona={IKONY.wstecz} opis={S.ACTION_BACK} onPress={wroc} />
           <Text
             accessibilityRole="header"
             style={[text.label, { color: color.text, flex: 1, textAlign: 'center' }]}
@@ -47,13 +38,24 @@ export default function HelpScreen() {
         </View>
 
         <Sekcja tytul={S.METRIC_GOAL} akapity={S.HELP_GOAL}>
-          <Text
-            accessibilityLabel={S.HELP_GOAL_FORMULA_A11Y}
-            style={[text.label, { color: color.text, textAlign: 'center' }]}
+          <View
+            style={{
+              backgroundColor: '#F3F3F5',
+              borderRadius: space.m,
+              padding: space.m,
+              gap: space.xs,
+            }}
           >
-            {S.HELP_GOAL_FORMULA}
-          </Text>
-          <Text style={[text.caption, { color: color.textSecondary }]}>{S.HELP_GOAL_EXAMPLE}</Text>
+            <Text
+              accessibilityLabel={S.HELP_GOAL_FORMULA_A11Y}
+              style={[text.label, { color: color.text }]}
+            >
+              {S.HELP_GOAL_FORMULA}
+            </Text>
+            <Text style={[text.caption, { color: color.textSecondary }]}>
+              {S.HELP_GOAL_EXAMPLE}
+            </Text>
+          </View>
         </Sekcja>
 
         <Sekcja tytul={S.METRIC_OVERALL} akapity={S.HELP_OVERALL}>
@@ -62,9 +64,39 @@ export default function HelpScreen() {
           </Text>
         </Sekcja>
 
-        <Sekcja tytul={S.METRIC_SATURATION} akapity={S.HELP_SATURATION} />
+        <Sekcja tytul={S.METRIC_SATURATION} akapity={S.HELP_SATURATION}>
+          <View style={{ flexDirection: 'row', gap: space.s }}>
+            {[0, 50, 100].map((k) => (
+              <View
+                key={k}
+                style={{
+                  flex: 1,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: space.s,
+                  backgroundColor: '#F3F3F5',
+                  borderRadius: space.m,
+                  paddingVertical: space.s,
+                }}
+              >
+                <View
+                  style={{
+                    width: 12,
+                    height: 12,
+                    borderRadius: 6,
+                    backgroundColor: plamyDlaKolorow(k)[0],
+                  }}
+                />
+                <Text style={[text.caption, { color: color.text }]}>{`${k}%`}</Text>
+              </View>
+            ))}
+          </View>
+        </Sekcja>
 
         <Sekcja tytul={S.HELP_DAY_TITLE} akapity={S.HELP_DAY} />
+
+        <Text style={[text.caption, { color: color.textOnBg }]}>{S.HELP_COLORS_NOTE}</Text>
       </ScrollView>
     </SafeAreaView>
   );

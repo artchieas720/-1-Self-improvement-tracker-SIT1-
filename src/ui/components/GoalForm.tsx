@@ -2,11 +2,12 @@ import { router, usePreventRemove } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import {
   Alert,
+  Image,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
   Text,
+  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -14,9 +15,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { type PolaCelu, walidujCel } from '@/domain/cel';
 import { isNetworkError } from '@/logic/authErrors';
 import { usePrzypomnienia } from '@/logic/PrzypomnieniaContext';
+import { IKONY } from '@/ui/ikony';
 import { S } from '@/ui/strings.pl';
 import { useTheme } from '@/ui/ThemeContext';
 import { Button } from '@/ui/components/Button';
+import { IconButton } from '@/ui/components/IconButton';
+import { Przelacznik } from '@/ui/components/Przelacznik';
 import { ReminderStatus } from '@/ui/components/ReminderStatus';
 import { TextField } from '@/ui/components/TextField';
 
@@ -35,6 +39,7 @@ export function GoalForm({ title, saveTitle, discardTitle, initial, hint, onSave
   const [attempted, setAttempted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<unknown>(null);
+  const [przyp, setPrzyp] = useState(!!initial.reminder.trim());
   const [saved, setSaved] = useState(false);
   const [discarded, setDiscarded] = useState(false);
   const busy = useRef(false); // drugie dotknięcie w tej samej klatce nie zdąży zobaczyć loading
@@ -100,19 +105,7 @@ export function GoalForm({ title, saveTitle, discardTitle, initial, hint, onSave
           contentContainerStyle={{ padding: size.screenMargin, gap: space.m }}
         >
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={S.ACTION_CLOSE}
-              onPress={() => router.back()}
-              style={{
-                width: size.minTouch,
-                height: size.minTouch,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Text style={[text.h2, { color: color.text }]}>×</Text>
-            </Pressable>
+            <IconButton ikona={IKONY.zamknij} opis={S.ACTION_CLOSE} onPress={() => router.back()} />
             <Text
               accessibilityRole="header"
               style={[text.label, { color: color.text, flex: 1, textAlign: 'center' }]}
@@ -121,34 +114,109 @@ export function GoalForm({ title, saveTitle, discardTitle, initial, hint, onSave
             </Text>
             <View style={{ width: size.minTouch }} />
           </View>
-          <View style={card}>
-            <TextField
-              label={S.FIELD_GOAL_NAME}
+          <View style={{ gap: space.xs }}>
+            <Text style={[text.caption, { color: color.textOnBg }]}>{S.FIELD_GOAL_NAME}</Text>
+            <TextInput
+              accessibilityLabel={S.FIELD_GOAL_NAME}
               value={pola.name}
               onChangeText={set('name')}
-              error={bledy.name && S.ERROR_GOAL_NAME}
+              style={{
+                fontSize: 28,
+                fontWeight: '700',
+                color: color.text,
+                paddingVertical: space.s,
+                borderBottomWidth: 2,
+                borderBottomColor: color.text,
+              }}
             />
-            <TextField
-              label={S.FIELD_GOAL_DESCRIPTION}
-              value={pola.description}
-              onChangeText={set('description')}
-              multiline
-              style={{ height: 96, textAlignVertical: 'top', paddingTop: space.s }}
-              error={bledy.description && S.ERROR_GOAL_DESCRIPTION}
-            />
-            <TextField
-              label={S.FIELD_GOAL_REMINDER}
-              value={pola.reminder}
-              onChangeText={set('reminder')}
-              placeholder={S.REMINDER_PLACEHOLDER}
-              keyboardType="numbers-and-punctuation"
-              maxLength={5}
-              error={bledy.reminder && S.ERROR_GOAL_REMINDER}
-            />
-            {/* 10c: zgoda odrzucona na stałe – zapis i tak przechodzi */}
-            {pola.reminder.trim() && zgoda === 'brak' ? <ReminderStatus /> : null}
+            {bledy.name ? (
+              // na tle z plamami error nie ma kontrastu, więc komunikat stoi na białej pigułce
+              <View
+                accessibilityRole="alert"
+                style={{
+                  alignSelf: 'flex-start',
+                  backgroundColor: color.surface,
+                  borderRadius: space.m - space.xs,
+                  paddingVertical: space.s,
+                  paddingHorizontal: space.m - space.xs,
+                }}
+              >
+                <Text
+                  style={[text.caption, { color: color.error }]}
+                >{`⚠ ${S.ERROR_GOAL_NAME}`}</Text>
+              </View>
+            ) : null}
           </View>
-          {hint ? <Text style={[text.caption, { color: color.textSecondary }]}>{hint}</Text> : null}
+          <TextField
+            label={S.FIELD_GOAL_DESCRIPTION}
+            value={pola.description}
+            onChangeText={set('description')}
+            multiline
+            style={{ height: 96, textAlignVertical: 'top', paddingTop: space.s }}
+            error={bledy.description && S.ERROR_GOAL_DESCRIPTION}
+          />
+          <View style={card}>
+            <View
+              style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: 56 }}
+            >
+              <Image
+                source={IKONY.dzwonek}
+                tintColor={color.text}
+                style={{ width: 24, height: 24 }}
+              />
+              <Text style={[text.label, { color: color.text, flex: 1 }]}>{S.FIELD_REMINDER}</Text>
+              <Przelacznik
+                opis={S.FIELD_REMINDER}
+                value={przyp}
+                onValueChange={(v) => {
+                  setPrzyp(v);
+                  if (!v) set('reminder')('');
+                }}
+              />
+            </View>
+            {przyp ? (
+              <>
+                <View style={{ height: 1, backgroundColor: color.border }} />
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
+                  <Image
+                    source={IKONY.godzina}
+                    tintColor={color.text}
+                    style={{ width: 24, height: 24 }}
+                  />
+                  <Text style={[text.label, { color: color.text, flex: 1 }]}>{S.FIELD_TIME}</Text>
+                  <TextInput
+                    accessibilityLabel={S.FIELD_GOAL_REMINDER}
+                    value={pola.reminder}
+                    onChangeText={set('reminder')}
+                    placeholder={S.REMINDER_PLACEHOLDER}
+                    placeholderTextColor={color.textSecondary}
+                    keyboardType="numbers-and-punctuation"
+                    maxLength={5}
+                    style={{
+                      minHeight: size.minTouch,
+                      minWidth: 80,
+                      textAlign: 'right',
+                      fontSize: text.body.fontSize,
+                      color: color.text,
+                    }}
+                  />
+                </View>
+                {bledy.reminder ? (
+                  <Text accessibilityRole="alert" style={[text.caption, { color: color.error }]}>
+                    {`⚠ ${S.ERROR_GOAL_REMINDER}`}
+                  </Text>
+                ) : null}
+                {/* 10c: zgoda odrzucona na stałe – zapis i tak przechodzi */}
+                {pola.reminder.trim() && zgoda === 'brak' ? <ReminderStatus /> : null}
+              </>
+            ) : null}
+          </View>
+          {hint ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
+              <Text style={[text.h2, { color: color.text }]}>100</Text>
+              <Text style={[text.caption, { color: color.textOnBg, flex: 1 }]}>{hint}</Text>
+            </View>
+          ) : null}
           {error ? (
             <View accessibilityRole="alert" style={card}>
               <Text style={[text.body, { color: color.error }]}>

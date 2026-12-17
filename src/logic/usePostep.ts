@@ -7,6 +7,8 @@ import {
   pobierzLicznikiOkresu,
   pobierzPostep,
   pobierzStarszeWpisy,
+  pobierzWpisyCelu,
+  pobierzWpisyOkresu,
   usunCel,
   zapiszWykonanie,
 } from '@/data/goals';
@@ -149,5 +151,25 @@ export function useUsunCel() {
       // invalidate przerywa odczyt, który wystartował przed usunięciem, więc cel nie wróci
       void qc.invalidateQueries({ queryKey: ['postep'] });
     },
+  });
+}
+
+/** Wpisy wszystkich celów w okresie (Historia F17, słupki dni). Klucz pod ['postep'] jak wyżej. */
+export function useWpisyOkresu(od: Doba, doDnia: Doba, dzis: Doba, postepGotowy: boolean) {
+  const userId = useSession().session?.user.id;
+  return useQuery({
+    queryKey: ['postep', userId, dzis, 'wpisy-okresu', od, doDnia],
+    queryFn: () => pobierzWpisyOkresu(od, doDnia),
+    enabled: !!userId && postepGotowy,
+  });
+}
+
+/** Wszystkie wpisy celu do wykresu (F15). Dzisiejszy stan i tak bierz z `usePostep`. */
+export function useWpisyCelu(goalId: string, dzis: Doba, postepGotowy: boolean) {
+  const userId = useSession().session?.user.id;
+  return useQuery({
+    queryKey: ['postep', userId, dzis, 'wpisy-celu', goalId],
+    queryFn: () => pobierzWpisyCelu(goalId),
+    enabled: !!userId && postepGotowy,
   });
 }

@@ -1,16 +1,19 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Image, type ImageSourcePropType, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { policz } from '@/domain/postep';
 import { usePostep } from '@/logic/usePostep';
 import { Button } from '@/ui/components/Button';
 import { DeleteGoalSheet } from '@/ui/components/DeleteGoal';
+import { IconButton } from '@/ui/components/IconButton';
 import { LoadState } from '@/ui/components/LoadState';
 import { StaleBanner } from '@/ui/components/StaleBanner';
+import { useMiejsceNaPasek } from '@/ui/components/TabBar';
 import { Toast } from '@/ui/components/Toast';
-import { data, pkt, przypomnienie } from '@/ui/format';
+import { liczba, przypomnienie, skrot } from '@/ui/format';
+import { IKONY } from '@/ui/ikony';
 import { S } from '@/ui/strings.pl';
 import { useTheme } from '@/ui/ThemeContext';
 
@@ -19,6 +22,7 @@ type Wybrany = { goalId: string; name: string };
 /** Zakładka Cele (ICK 11, F08): wszystkie cele ze wskaźnikiem i godziną, menu akcji przy celu. */
 export default function CeleScreen() {
   const { color, text, space, size } = useTheme();
+  const miejsceNaPasek = useMiejsceNaPasek();
   const { dzis, postep, isError, nieaktualneOd, refetch } = usePostep();
   // Menu rozwija się pod wierszem, a nie w osobnym oknie: z okna na iOS nie da się od razu
   // otworzyć edycji, bo system kończy jeszcze zamykanie pierwszego.
@@ -40,7 +44,7 @@ export default function CeleScreen() {
       <ScrollView
         contentContainerStyle={{
           paddingHorizontal: size.screenMargin,
-          paddingBottom: 2 * space.xxl, // miejsce na komunikat pod ostatnim wierszem
+          paddingBottom: miejsceNaPasek + 2 * space.xxl, // miejsce na komunikat pod ostatnim wierszem
           gap: space.l,
         }}
       >
@@ -50,10 +54,9 @@ export default function CeleScreen() {
           <Text accessibilityRole="header" style={[text.h1, { color: color.text }]}>
             {S.TAB_GOALS}
           </Text>
-          <Button
-            variant="text"
-            color={color.text}
-            title={`+ ${S.ACTION_ADD_GOAL}`}
+          <IconButton
+            ikona={IKONY.plus}
+            opis={S.ACTION_ADD_GOAL}
             onPress={() => router.push('/goal/new')}
           />
         </View>
@@ -71,15 +74,13 @@ export default function CeleScreen() {
             <Button title={S.ACTION_ADD_FIRST_GOAL} onPress={() => router.push('/goal/new')} />
           </View>
         ) : (
-          <View style={[karta, { gap: space.xs }]}>
+          <View style={{ gap: space.s }}>
             {cele.map((c) => {
               const otwarte = menu === c.goal_id;
               const godz = przypomnienie(c.reminder_time);
               return (
-                <View key={c.goal_id}>
-                  <View
-                    style={{ flexDirection: 'row', alignItems: 'center', minHeight: size.goalRow }}
-                  >
+                <View key={c.goal_id} style={{ gap: space.s }}>
+                  <View style={[karta, { flexDirection: 'row', alignItems: 'center' }]}>
                     <Pressable
                       accessibilityRole="button"
                       accessibilityHint={S.GOAL_DETAILS}
@@ -91,16 +92,39 @@ export default function CeleScreen() {
                         flexDirection: 'row',
                         alignItems: 'center',
                         gap: space.s,
-                        paddingVertical: space.xs,
+                        minHeight: size.minTouch,
                       }}
                     >
-                      <View style={{ flex: 1 }}>
-                        <Text style={[text.label, { color: color.text }]}>{c.name}</Text>
-                        <Text style={[text.caption, { color: color.textSecondary }]}>
-                          {`${godz ? S.REMINDER_AT(godz) : S.REMINDER_NONE} · ${S.GOAL_SINCE(data(c.created_on))}`}
+                      <View
+                        accessibilityElementsHidden
+                        importantForAccessibility="no-hide-descendants"
+                        style={{
+                          width: 40,
+                          height: 40,
+                          borderRadius: 20,
+                          backgroundColor: color.inicjalyBg,
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                      >
+                        <Text style={[text.label, { fontSize: 15, color: color.inicjaly }]}>
+                          {skrot(c.name)}
                         </Text>
                       </View>
-                      <Text style={[text.label, { color: color.text }]}>{pkt(c.wskaznik)}</Text>
+                      <View style={{ flex: 1 }}>
+                        <Text numberOfLines={2} style={[text.label, { color: color.text }]}>
+                          {c.name}
+                        </Text>
+                        <Text style={[text.caption, { color: color.textSecondary }]}>
+                          {`${S.DAILY}${godz ? ` · ${godz}` : ''}`}
+                        </Text>
+                      </View>
+                      <View style={{ alignItems: 'flex-end' }}>
+                        <Text style={[text.label, { color: color.text }]}>
+                          {liczba(c.wskaznik)}
+                        </Text>
+                        <Text style={[text.caption, { color: color.textSecondary }]}>pkt</Text>
+                      </View>
                     </Pressable>
                     <Pressable
                       accessibilityRole="button"
@@ -114,40 +138,68 @@ export default function CeleScreen() {
                         justifyContent: 'center',
                       }}
                     >
-                      <Text style={[text.h2, { color: color.text }]}>{otwarte ? '×' : '⋯'}</Text>
+                      <Image
+                        source={IKONY.wiecej}
+                        tintColor={color.text}
+                        style={{ width: 20, height: 20 }}
+                      />
                     </Pressable>
                   </View>
                   {otwarte && (
                     <View
                       style={{
-                        borderTopWidth: 1,
-                        borderColor: color.border,
+                        backgroundColor: color.surface,
+                        borderRadius: 20,
                         paddingVertical: space.xs,
+                        boxShadow: '0px 12px 30px rgba(20,20,41,0.12)',
                       }}
                     >
                       <Akcja
                         tytul={S.EDIT_GOAL_TITLE}
+                        ikona={IKONY.edytuj}
                         kolor={color.text}
                         onPress={() => edytuj(c.goal_id)}
                       />
                       <Akcja
                         tytul={S.ACTION_CHANGE_REMINDER}
+                        ikona={IKONY.zmienPrzypomnienie}
                         kolor={color.text}
                         onPress={() => edytuj(c.goal_id)}
                       />
                       <Akcja
                         tytul={S.ACTION_GOAL_STATS}
+                        ikona={IKONY.statystykiCelu}
                         kolor={color.text}
                         onPress={() => {
                           setMenu(null);
                           router.navigate({ pathname: '/stats', params: { goal: c.goal_id } });
                         }}
                       />
+                      <View
+                        style={{
+                          height: 1,
+                          backgroundColor: color.border,
+                          marginHorizontal: space.m,
+                        }}
+                      />
                       <Akcja
                         tytul={S.ACTION_DELETE_GOAL}
+                        ikona={IKONY.usun}
                         kolor={color.error}
                         onPress={() => setUsuwany({ goalId: c.goal_id, name: c.name })}
                       />
+                      <Text
+                        style={[
+                          text.caption,
+                          {
+                            color: color.textSecondary,
+                            paddingHorizontal: space.m,
+                            paddingBottom: space.s,
+                          },
+                        ]}
+                      >
+                        {S.GOAL_DELETE_NOTE}
+                      </Text>
                     </View>
                   )}
                 </View>
@@ -157,7 +209,13 @@ export default function CeleScreen() {
         )}
       </ScrollView>
 
-      {usuniety && <Toast title={S.DELETED(usuniety)} onClose={() => setUsuniety(null)} />}
+      {usuniety && (
+        <Toast
+          title={S.DELETED(usuniety)}
+          onClose={() => setUsuniety(null)}
+          bottom={miejsceNaPasek}
+        />
+      )}
 
       {usuwany && (
         <DeleteGoalSheet
@@ -175,21 +233,34 @@ export default function CeleScreen() {
   );
 }
 
-/** Pozycja menu celu: tekst do lewej, pole dotyku 48 px (NF03). */
-function Akcja({ tytul, kolor, onPress }: { tytul: string; kolor: string; onPress: () => void }) {
+/** Pozycja menu celu: tekst do lewej, ikona 20 px do prawej, pole dotyku 48 px (NF03). */
+function Akcja(p: {
+  tytul: string;
+  ikona: ImageSourcePropType;
+  kolor: string;
+  onPress: () => void;
+}) {
   const { text, space, size } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
-      onPress={onPress}
+      onPress={p.onPress}
       style={({ pressed }) => ({
         minHeight: size.minTouch,
-        justifyContent: 'center',
-        paddingHorizontal: space.s,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingHorizontal: space.m,
         opacity: pressed ? 0.6 : 1,
       })}
     >
-      <Text style={[text.label, { color: kolor }]}>{tytul}</Text>
+      <Text style={[text.label, { color: p.kolor }]}>{p.tytul}</Text>
+      <Image
+        source={p.ikona}
+        tintColor={p.kolor}
+        style={{ width: 20, height: 20 }}
+        accessibilityElementsHidden
+      />
     </Pressable>
   );
 }

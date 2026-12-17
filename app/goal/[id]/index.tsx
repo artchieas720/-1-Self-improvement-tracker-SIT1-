@@ -1,29 +1,40 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { okres, type RodzajOkresu } from '@/domain/okres';
 import { ostatnieWpisy, policz } from '@/domain/postep';
 import { delta } from '@/domain/wskaznik';
-import { usePostep, useStarszeWpisy, useZmianaWpisu, type ZmianaWpisu } from '@/logic/usePostep';
+import { seriaCelu } from '@/domain/wykres';
+import { usePostep, useWpisyCelu, useZmianaWpisu, type ZmianaWpisu } from '@/logic/usePostep';
 import { Button } from '@/ui/components/Button';
 import { Chip } from '@/ui/components/Chip';
 import { DeleteGoalSheet } from '@/ui/components/DeleteGoal';
 import { EntryToast, type Komunikat } from '@/ui/components/EntryToast';
+import { Glass } from '@/ui/components/Glass';
+import { IconButton } from '@/ui/components/IconButton';
 import { LoadState } from '@/ui/components/LoadState';
 import { ReminderStatus } from '@/ui/components/ReminderStatus';
+import { Segment } from '@/ui/components/Segment';
 import { StaleBanner } from '@/ui/components/StaleBanner';
 import { UndoSheet } from '@/ui/components/UndoSheet';
-import { data, liczba, pkt, przypomnienie, zmianaPkt } from '@/ui/format';
+import { Wykres } from '@/ui/components/Wykres';
+import { data, liczba, pkt, przypomnienie, skrot, zmianaPkt } from '@/ui/format';
+import { IKONY } from '@/ui/ikony';
 import { S } from '@/ui/strings.pl';
 import { useTheme } from '@/ui/ThemeContext';
+
+const OSTATNIE_WPISY = 7;
 
 /** Szczegóły celu (ICK 09, 09a; F08, F10, F12). */
 export default function GoalDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { color, text, space, size } = useTheme();
   const { dzis, postep, isError, nieaktualneOd, refetch } = usePostep();
-  const wpisy = useStarszeWpisy(id, dzis, !!postep);
+  const wpisy = useWpisyCelu(id, dzis, !!postep);
+  const [rodzaj, setRodzaj] = useState<RodzajOkresu>('miesiac');
+  const [menu, setMenu] = useState(false);
   const [komunikat, setKomunikat] = useState<Komunikat | null>(null);
   const [cofany, setCofany] = useState<ZmianaWpisu | null>(null);
   const [usuwanie, setUsuwanie] = useState(false);
@@ -65,12 +76,28 @@ export default function GoalDetailsScreen() {
   const zapis = wToku.includes(cel.goal_id);
   const [calkowita, ulamek] = liczba(cel.wskaznik).split(',');
   const godz = przypomnienie(cel.reminder_time);
-  const lista = ostatnieWpisy(cel.today_done, wpisy.data ?? [], dzis);
-  const status = zapis
-    ? S.STATUS_SAVING
-    : cel.today_done
-      ? `${S.STATUS_DONE_TODAY} · ${zmianaPkt(cel.zmianaDzis)}`
-      : S.STATUS_TODO_TODAY;
+  const wszystkie = wpisy.data ?? [];
+  const lista = ostatnieWpisy(
+    cel.today_done,
+    wszystkie
+      .filter((w) => w.day < dzis)
+      .reverse()
+      .slice(0, OSTATNIE_WPISY),
+    dzis,
+  );
+  const seria = seriaCelu(wszystkie, cel.created_on, dzis, cel.today_done, okres(rodzaj, dzis).od);
+  const odSkutecznosci = cel.done_count + cel.missed_count;
+  const odStartu = delta(100, cel.wskaznik);
+  const wiersz = { flexDirection: 'row', alignItems: 'center', minHeight: size.minTouch } as const;
+  const kolo = (rozmiar: number, tlo: string) =>
+    ({
+      width: rozmiar,
+      height: rozmiar,
+      borderRadius: rozmiar / 2,
+      backgroundColor: tlo,
+      alignItems: 'center',
+      justifyContent: 'center',
+    }) as const;
 
   return (
     <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1 }}>
@@ -81,37 +108,69 @@ export default function GoalDetailsScreen() {
           gap: space.l,
         }}
       >
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={S.ACTION_BACK}
-            onPress={wroc}
-            style={{
-              width: size.minTouch,
-              height: size.minTouch,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Text style={[text.h2, { color: color.text }]}>‹</Text>
-          </Pressable>
-          <Text style={[text.label, { color: color.text, flex: 1, textAlign: 'center' }]}>
-            {S.GOAL_DETAILS}
-          </Text>
-          <View style={{ width: size.minTouch }} />
+        <View
+          style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
+        >
+          <IconButton ikona={IKONY.wstecz} opis={S.ACTION_BACK} onPress={wroc} />
+          <IconButton
+            ikona={IKONY.wiecej}
+            opis={S.GOAL_MENU(cel.name)}
+            onPress={() => setMenu((m) => !m)}
+          />
         </View>
 
-        <View style={{ gap: space.xs }}>
-          <Text accessibilityRole="header" style={[text.h1, { color: color.text }]}>
+        {menu && (
+          <View style={[karta, { paddingVertical: space.xs }]}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                setMenu(false);
+                router.push({ pathname: '/goal/[id]/edit', params: { id: cel.goal_id } });
+              }}
+              style={[wiersz, { gap: space.s }]}
+            >
+              <Image
+                source={IKONY.edytuj}
+                tintColor={color.text}
+                style={{ width: 20, height: 20 }}
+              />
+              <Text style={[text.body, { color: color.text }]}>{S.EDIT_GOAL_TITLE}</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              disabled={zapis}
+              onPress={() => {
+                setMenu(false);
+                setUsuwanie(true);
+              }}
+              style={[wiersz, { gap: space.s, opacity: zapis ? 0.4 : 1 }]}
+            >
+              <Image
+                source={IKONY.usun}
+                tintColor={color.error}
+                style={{ width: 20, height: 20 }}
+              />
+              <Text style={[text.body, { color: color.error }]}>{S.ACTION_DELETE_GOAL}</Text>
+            </Pressable>
+          </View>
+        )}
+
+        <View style={{ alignItems: 'center', gap: space.s }}>
+          <View style={kolo(56, color.inicjalyBg)}>
+            <Text style={[text.label, { color: color.inicjaly }]}>{skrot(cel.name)}</Text>
+          </View>
+          <Text
+            accessibilityRole="header"
+            style={[text.h2, { color: color.text, textAlign: 'center' }]}
+          >
             {cel.name}
           </Text>
           {cel.description ? (
-            <Text style={[text.body, { color: color.textSecondary }]}>{cel.description}</Text>
+            <Text style={[text.body, { color: color.textOnBg, textAlign: 'center' }]}>
+              {cel.description}
+            </Text>
           ) : null}
-        </View>
-
-        <View style={{ alignItems: 'center', gap: space.s }}>
-          <Text style={[text.body, { color: color.textSecondary }]}>{S.METRIC_GOAL}</Text>
+          <Text style={[text.caption, { color: color.textOnBg }]}>{S.METRIC_GOAL}</Text>
           <Text
             accessibilityLabel={`${S.METRIC_GOAL} ${pkt(cel.wskaznik)}`}
             style={[text.display, { color: color.text }]}
@@ -119,66 +178,94 @@ export default function GoalDetailsScreen() {
             {calkowita}
             <Text style={text.h2}>{`,${ulamek} pkt`}</Text>
           </Text>
-          <View
-            style={{
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              gap: space.s,
-              justifyContent: 'center',
-            }}
-          >
-            <Chip
-              tlo={color.surface}
-              kolor={color.text}
-              tekst={S.SINCE_START(zmianaPkt(delta(100, cel.wskaznik)))}
-            />
-            <Chip
-              tlo={cel.today_done ? color.successChipBg : color.surface}
-              kolor={cel.today_done ? color.success : color.textSecondary}
-              tekst={status}
-            />
-          </View>
+          <Chip
+            tlo={odStartu > 0 ? color.successChipBg : undefined}
+            kolor={odStartu > 0 ? color.success : color.textOnBg}
+            tekst={S.SINCE_START(zmianaPkt(odStartu))}
+          />
         </View>
 
         {nieaktualneOd && <StaleBanner od={nieaktualneOd} onRetry={() => refetch()} />}
 
-        <View style={[karta, { gap: space.s }]}>
-          {cel.today_done ? (
-            <Button
-              variant="text"
-              title={S.ACTION_UNDO_TODAY}
-              disabled={zapis}
-              onPress={() => setCofany({ ...wpis, done: false })}
-            />
+        {!cel.today_done && (
+          <Button
+            title={S.ACTION_COMPLETE_TODAY}
+            loading={zapis}
+            loadingTitle={S.STATUS_SAVING}
+            onPress={() => wyslij({ ...wpis, done: true })}
+          />
+        )}
+
+        <Segment
+          opcje={
+            [
+              ['tydzien', S.PERIOD_WEEK],
+              ['miesiac', S.PERIOD_MONTH],
+              ['rok', S.PERIOD_YEAR],
+            ] as const
+          }
+          wybrana={rodzaj}
+          onChange={setRodzaj}
+        />
+
+        <View style={karta}>
+          {!wpisy.data ? (
+            wpisy.isError ? (
+              <>
+                <Text style={[text.body, { color: color.error }]}>
+                  {`⚠ ${S.ERROR_LOAD_ENTRIES}`}
+                </Text>
+                <Button variant="text" title={S.ACTION_RETRY} onPress={() => wpisy.refetch()} />
+              </>
+            ) : (
+              <ActivityIndicator color={color.text} />
+            )
           ) : (
-            <Button
-              title={S.ACTION_COMPLETE_TODAY}
-              loading={zapis}
-              loadingTitle={S.STATUS_SAVING}
-              onPress={() => wyslij({ ...wpis, done: true })}
-            />
+            <Wykres key={rodzaj} seria={seria} />
           )}
+        </View>
+
+        <View style={[karta, { flexDirection: 'row', paddingHorizontal: space.s }]}>
           {[
-            [S.COUNT_DONE, String(cel.done_count)],
-            [S.COUNT_MISSED, String(cel.missed_count)],
-            [S.FIELD_REMINDER, godz ?? S.REMINDER_NONE],
-            [S.FIELD_SINCE, data(cel.created_on)],
-          ].map(([nazwa, wartosc]) => (
+            [String(cel.done_count), S.COUNT_DONE, color.text],
+            [String(cel.missed_count), S.COUNT_MISSED, color.error],
+            [S.GOAL_DAYS_OF(cel.done_count, odSkutecznosci), S.GOAL_EFFICIENCY, color.text],
+          ].map(([wartosc, nazwa, kolor], i) => (
             <View
               key={nazwa}
               accessible
-              style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.s }}
+              style={{
+                flex: 1,
+                alignItems: 'center',
+                borderLeftWidth: i > 0 ? 1 : 0,
+                borderColor: color.border,
+              }}
             >
-              <Text style={[text.body, { color: color.textSecondary }]}>{nazwa}</Text>
-              <Text style={[text.label, { color: color.text }]}>{wartosc}</Text>
+              <Text style={[text.label, { color: kolor, textAlign: 'center' }]}>{wartosc}</Text>
+              <Text style={[text.caption, { color: color.textSecondary, textAlign: 'center' }]}>
+                {nazwa}
+              </Text>
             </View>
           ))}
+        </View>
+
+        <View style={[karta, { gap: space.s }]}>
+          <View style={[wiersz, { gap: space.s }]}>
+            <Image
+              source={IKONY.dzwonek}
+              tintColor={color.text}
+              style={{ width: 20, height: 20 }}
+            />
+            <Text style={[text.body, { color: color.text }]}>
+              {godz ? S.REMINDER_AT(godz) : S.REMINDER_NONE}
+            </Text>
+          </View>
           {godz && <ReminderStatus goalId={cel.goal_id} />}
         </View>
 
         <View style={[karta, { gap: space.xs }]}>
           <Text accessibilityRole="header" style={[text.h2, { color: color.text }]}>
-            {S.RECENT_ENTRIES}
+            {S.HISTORY_TITLE}
           </Text>
           {!wpisy.data ? (
             wpisy.isError ? (
@@ -195,55 +282,81 @@ export default function GoalDetailsScreen() {
             <Text style={[text.body, { color: color.textSecondary }]}>{S.ENTRIES_EMPTY}</Text>
           ) : (
             lista.map((w) => {
-              const typ = w.type === 'done' ? S.ENTRY_DONE : S.ENTRY_MISSED;
-              const kiedy = w.day === dzis ? S.TODAY : data(w.day);
+              const dzisiejszy = w.day === dzis;
+              const wykonanie = w.type === 'done';
+              const typ = wykonanie ? S.ENTRY_DONE : S.ENTRY_MISSED;
+              const tytul = dzisiejszy ? S.STATUS_DONE_TODAY : typ;
               return (
-                <Pressable
-                  key={w.day}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${kiedy}: ${typ}`}
-                  disabled={zapis && w.day === dzis}
-                  // dzisiejsze wykonanie można cofnąć, starszy wpis pokazuje 09a
-                  onPress={() => setCofany({ ...wpis, dzis: w.day, done: false })}
-                  style={({ pressed }) => ({
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    minHeight: size.minTouch,
-                    opacity: pressed ? 0.6 : 1,
-                  })}
-                >
-                  <Text style={[text.body, { color: color.text }]}>{kiedy}</Text>
-                  <Text
-                    style={[
-                      text.label,
-                      { color: w.type === 'done' ? color.success : color.textSecondary },
-                    ]}
+                <View key={w.day} style={[wiersz, { gap: space.s, minHeight: size.minTouch + 8 }]}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`${dzisiejszy ? S.TODAY : data(w.day)}: ${tytul}`}
+                    // dzisiejsze wykonanie cofa pigułka obok, starszy wpis pokazuje 09a
+                    disabled={dzisiejszy}
+                    onPress={() => setCofany({ ...wpis, dzis: w.day, done: false })}
+                    style={[wiersz, { flex: 1, gap: space.s }]}
                   >
-                    {`${w.type === 'done' ? '✓' : '✕'} ${typ}`}
-                  </Text>
-                </Pressable>
+                    <View
+                      style={kolo(
+                        36,
+                        dzisiejszy
+                          ? color.primary
+                          : wykonanie
+                            ? color.successChipBg
+                            : color.errorChipBg,
+                      )}
+                    >
+                      {wykonanie ? (
+                        <Image
+                          source={IKONY.check}
+                          tintColor={dzisiejszy ? color.onPrimary : color.success}
+                          style={{ width: 18, height: 18 }}
+                        />
+                      ) : (
+                        <Text style={[text.label, { color: color.errorChipText }]}>✕</Text>
+                      )}
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={[text.label, { color: color.text }]}>{tytul}</Text>
+                      <Text style={[text.caption, { color: color.textSecondary }]}>
+                        {dzisiejszy ? S.GOAL_UNDO_UNTIL : data(w.day)}
+                      </Text>
+                    </View>
+                  </Pressable>
+                  {dzisiejszy && (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityState={{ disabled: zapis, busy: zapis }}
+                      disabled={zapis}
+                      onPress={() => setCofany({ ...wpis, done: false })}
+                      style={{ opacity: zapis ? 0.5 : 1 }}
+                    >
+                      <Glass
+                        interactive
+                        style={[
+                          wiersz,
+                          {
+                            gap: space.xs,
+                            paddingHorizontal: space.m,
+                            borderRadius: size.minTouch / 2,
+                          },
+                        ]}
+                      >
+                        <Image
+                          source={IKONY.cofnij}
+                          tintColor={color.text}
+                          style={{ width: 16, height: 16 }}
+                        />
+                        <Text style={[text.caption, { color: color.text }]}>
+                          {zapis ? S.STATUS_SAVING : S.ACTION_UNDO_TODAY}
+                        </Text>
+                      </Glass>
+                    </Pressable>
+                  )}
+                </View>
               );
             })
           )}
-        </View>
-
-        <View style={[karta, { gap: space.xs }]}>
-          <Button
-            variant="text"
-            color={color.text}
-            title={S.EDIT_GOAL_TITLE}
-            onPress={() =>
-              router.push({ pathname: '/goal/[id]/edit', params: { id: cel.goal_id } })
-            }
-          />
-          <Button
-            variant="text"
-            color={color.error}
-            title={S.ACTION_DELETE_GOAL}
-            disabled={zapis}
-            onPress={() => setUsuwanie(true)}
-          />
         </View>
       </ScrollView>
 

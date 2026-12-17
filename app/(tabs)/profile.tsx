@@ -1,37 +1,59 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Image, type ImageSourcePropType, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { supabase } from '@/data/supabase';
+import { policz } from '@/domain/postep';
 import { isNetworkError } from '@/logic/authErrors';
 import { usePrzypomnienia } from '@/logic/PrzypomnieniaContext';
 import { useSession } from '@/logic/SessionContext';
+import { usePostep } from '@/logic/usePostep';
 import { useUsunKonto } from '@/logic/useKonto';
 import { Button } from '@/ui/components/Button';
+import { Glass } from '@/ui/components/Glass';
+import { Przelacznik } from '@/ui/components/Przelacznik';
 import { Sheet } from '@/ui/components/Sheet';
+import { useMiejsceNaPasek } from '@/ui/components/TabBar';
+import { odmiana, skrot } from '@/ui/format';
+import { IKONY } from '@/ui/ikony';
 import { S } from '@/ui/strings.pl';
 import { useTheme } from '@/ui/ThemeContext';
 
 /** Profil (ICK 15; F02, F04): e-mail, zgoda na powiadomienia, wylogowanie i usunięcie konta. */
 export default function ProfilScreen() {
   const { color, text, space, size } = useTheme();
+  const miejsceNaPasek = useMiejsceNaPasek();
   const { session } = useSession();
   const { zgoda, poprosOZgode, otworzUstawienia } = usePrzypomnienia();
+  const { dzis, postep } = usePostep();
   const [usuwanie, setUsuwanie] = useState(false);
   const karta = {
     backgroundColor: color.surface,
     borderRadius: space.l,
-    padding: space.m,
-    gap: space.s,
-  };
+    overflow: 'hidden',
+  } as const;
+  const email = session?.user.email ?? '';
+  const wynik = postep ? policz(postep, dzis) : null;
+  const zalozone = session?.user.created_at ? new Date(session.user.created_at) : null;
+  const kafle = [
+    [
+      wynik ? String(wynik.cele.length) : '–',
+      wynik ? odmiana(wynik.cele.length, S.FORMS_GOALS) : S.FORMS_GOALS[1],
+    ],
+    [
+      zalozone ? `${zalozone.getDate()} ${S.MONTHS_SHORT[zalozone.getMonth()]}` : '–',
+      S.PROFILE_SINCE,
+    ],
+    [wynik ? `${wynik.kolory}%` : '–', S.PROFILE_COLORS],
+  ] as const;
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1 }}>
       <ScrollView
         contentContainerStyle={{
           paddingHorizontal: size.screenMargin,
-          paddingBottom: space.xxl,
+          paddingBottom: miejsceNaPasek,
           gap: space.l,
         }}
       >
@@ -39,57 +61,149 @@ export default function ProfilScreen() {
           {S.TAB_PROFILE}
         </Text>
 
-        <View style={karta}>
-          <Text style={[text.caption, { color: color.textSecondary }]}>{S.PROFILE_EMAIL}</Text>
-          <Text style={[text.body, { color: color.text }]}>{session?.user.email}</Text>
-          <Button
-            variant="text"
-            color={color.error}
-            title={S.ACTION_LOGOUT}
-            onPress={() => supabase.auth.signOut()}
-          />
-        </View>
+        <Glass
+          style={{ borderRadius: space.l, padding: space.m, alignItems: 'center', gap: space.m }}
+        >
+          <View
+            style={{
+              width: 64,
+              height: 64,
+              borderRadius: 32,
+              backgroundColor: color.primary,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Text style={[text.h2, { color: color.onPrimary }]}>{skrot(email)}</Text>
+          </View>
+          <Text style={[text.h2, { color: color.text }]}>{email}</Text>
+          <View style={{ flexDirection: 'row', gap: space.s }}>
+            {kafle.map(([wartosc, podpis]) => (
+              <View
+                key={podpis}
+                style={{
+                  flex: 1,
+                  backgroundColor: color.surface,
+                  borderRadius: 16,
+                  padding: space.s,
+                  alignItems: 'center',
+                }}
+              >
+                <Text style={[text.label, { color: color.text }]}>{wartosc}</Text>
+                <Text style={[text.caption, { color: color.textSecondary }]}>{podpis}</Text>
+              </View>
+            ))}
+          </View>
+        </Glass>
 
         {zgoda && (
-          <View style={karta}>
-            <Text style={[text.caption, { color: color.textSecondary }]}>
-              {S.PROFILE_NOTIFICATIONS}
-            </Text>
-            <Text style={[text.body, { color: color.text }]}>
+          <View style={{ gap: space.s }}>
+            <View style={karta}>
+              <View
+                style={{
+                  minHeight: 56,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: space.s,
+                  paddingHorizontal: space.m,
+                }}
+              >
+                <Image
+                  source={IKONY.dzwonek}
+                  tintColor={color.text}
+                  style={{ width: 20, height: 20 }}
+                />
+                <Text style={[text.body, { color: color.text, flex: 1 }]}>
+                  {S.CHANNEL_REMINDERS}
+                </Text>
+                <Przelacznik
+                  opis={S.CHANNEL_REMINDERS}
+                  value={zgoda === 'jest'}
+                  onValueChange={() =>
+                    zgoda === 'mozna_zapytac' ? void poprosOZgode() : otworzUstawienia()
+                  }
+                />
+              </View>
+            </View>
+            <Text style={[text.caption, { color: color.textOnBg, paddingHorizontal: space.s }]}>
               {zgoda === 'jest' ? `✓ ${S.NOTIFICATIONS_ON}` : `✕ ${S.NOTIFICATIONS_OFF}`}
             </Text>
-            {zgoda === 'mozna_zapytac' && (
-              <Button
-                variant="text"
-                title={S.ACTION_ENABLE_NOTIFICATIONS}
-                onPress={() => void poprosOZgode()}
-              />
-            )}
-            {zgoda === 'brak' && (
-              <Button variant="text" title={S.ACTION_OPEN_SETTINGS} onPress={otworzUstawienia} />
-            )}
           </View>
         )}
 
         <View style={karta}>
-          <Button variant="text" title={S.HELP_TITLE} onPress={() => router.push('/help')} />
+          <Wiersz
+            ikona={IKONY.info}
+            tekst={S.HELP_TITLE}
+            dalej
+            onPress={() => router.push('/help')}
+          />
         </View>
 
         <View style={karta}>
-          <Text style={[text.caption, { color: color.textSecondary }]}>
+          <Wiersz
+            ikona={IKONY.wyloguj}
+            tekst={S.ACTION_LOGOUT}
+            kolor={color.error}
+            onPress={() => supabase.auth.signOut()}
+          />
+        </View>
+
+        <View style={{ gap: space.s }}>
+          <View style={karta}>
+            <Wiersz
+              ikona={IKONY.usun}
+              tekst={S.DELETE_ACCOUNT}
+              kolor={color.error}
+              onPress={() => setUsuwanie(true)}
+            />
+          </View>
+          <Text style={[text.caption, { color: color.textOnBg, paddingHorizontal: space.s }]}>
             {S.DELETE_ACCOUNT_HINT}
           </Text>
-          <Button
-            variant="text"
-            color={color.error}
-            title={S.DELETE_ACCOUNT}
-            onPress={() => setUsuwanie(true)}
-          />
         </View>
       </ScrollView>
 
       {usuwanie && <DeleteAccountSheet onClose={() => setUsuwanie(false)} />}
     </SafeAreaView>
+  );
+}
+
+/** Wiersz listy w białej karcie (Figma 15): ikona, etykieta, opcjonalnie strzałka. */
+function Wiersz({
+  ikona,
+  tekst,
+  kolor,
+  dalej = false,
+  onPress,
+}: {
+  ikona: ImageSourcePropType;
+  tekst: string;
+  kolor?: string;
+  dalej?: boolean;
+  onPress: () => void;
+}) {
+  const { color, text, space } = useTheme();
+  const barwa = kolor ?? color.text;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => ({
+        minHeight: 56,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: space.s,
+        paddingHorizontal: space.m,
+        opacity: pressed ? 0.7 : 1,
+      })}
+    >
+      <Image source={ikona} tintColor={barwa} style={{ width: 20, height: 20 }} />
+      <Text style={[text.body, { color: barwa, flex: 1 }]}>{tekst}</Text>
+      {dalej && (
+        <Image source={IKONY.dalej} tintColor={color.text} style={{ width: 20, height: 20 }} />
+      )}
+    </Pressable>
   );
 }
 

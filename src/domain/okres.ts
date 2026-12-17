@@ -54,3 +54,21 @@ export function statystykiOkresu<C extends { goal_id: string; created_on: Doba }
     ),
   };
 }
+
+/** Liczba wykonań na każdy dzień okresu od `od` do `do` (słupki), opcjonalnie tylko jednego celu. */
+export function wykonaniaNaDzien(
+  wpisy: readonly { goal_id: string; day: Doba; type: string }[],
+  od: Doba,
+  doDnia: Doba,
+  goalId?: string,
+) {
+  const wg = new Map<Doba, number>();
+  for (const w of wpisy) {
+    if (w.type === 'done' && (!goalId || w.goal_id === goalId)) {
+      wg.set(w.day, (wg.get(w.day) ?? 0) + 1);
+    }
+  }
+  const dni: { dzien: Doba; liczba: number }[] = [];
+  for (let d = od; d <= doDnia; d = dodajDni(d, 1)) dni.push({ dzien: d, liczba: wg.get(d) ?? 0 });
+  return dni;
+}

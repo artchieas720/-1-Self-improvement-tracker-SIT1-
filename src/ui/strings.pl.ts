@@ -5,6 +5,8 @@ export const S = {
   ACTION_COMPLETE_TODAY: 'Zalicz',
   STATUS_DONE_TODAY: 'Zaliczone dziś',
   STATUS_TODO_TODAY: 'Do wykonania dziś',
+  DUE_TODAY: 'do 23:59',
+  REMINDER_SHORT: (godz: string) => `przyp. ${godz}`,
   ACTION_UNDO_TODAY: 'Cofnij wykonanie',
   ACTION_ADD_GOAL: 'Dodaj cel',
   SAVE_GOAL: 'Zapisz cel',
@@ -232,4 +234,72 @@ export const S = {
   ERROR_EMAIL_TAKEN: 'Konto z tym adresem już istnieje. Zaloguj się.',
   ERROR_NETWORK: 'Brak połączenia z internetem',
   ERROR_UNKNOWN: 'Coś poszło nie tak',
+
+  // Powitanie, logowanie, rejestracja (Figma 01–03)
+  BRAND: '1%',
+  WELCOME_CARD_DAY: 'Dzień 1',
+  WELCOME_CARD_WEEK: 'Tydzień 1',
+  WELCOME_CARD_GOAL: 'Nauka hiszpańskiego',
+  LOGIN_SUBTITLE: 'Zaloguj się, aby wrócić do swoich celów i historii.',
+  REGISTER_SUBTITLE: 'Cele i historia zapiszą się na Twoim koncie.',
+  ACTION_SHOW_PASSWORD: 'Pokaż hasło',
+  ACTION_HIDE_PASSWORD: 'Ukryj hasło',
+
+  // Formularz celu (Figma 10)
+  FIELD_TIME: 'Godzina',
+
+  // Pomoc (Figma 16)
+  HELP_COLORS_NOTE:
+    'Liczba zawsze stoi obok koloru, więc kolor nie jest jedynym źródłem informacji.',
+
+  // Start i Profil (Figma 07, 08, 15)
+  HISTORY_TITLE: 'Historia',
+  // od niedzieli, jak Date.getUTCDay()
+  WEEKDAYS_FULL: ['niedziela', 'poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota'],
+  MONTHS_SHORT: [
+    'sty',
+    'lut',
+    'mar',
+    'kwi',
+    'maj',
+    'cze',
+    'lip',
+    'sie',
+    'wrz',
+    'paź',
+    'lis',
+    'gru',
+  ],
+  DAY_DONE_GOALS: 'celów',
+  DAY_DONE_TILE_INDEX: 'wskaźnik dziś',
+  DAY_DONE_TILE_COLORS: 'kolory',
+  DAY_DONE_TILE_TOTAL: 'ogółem',
+  ACTION_SEE_STATS: 'Zobacz statystyki',
+  FORMS_GOALS: ['cel', 'cele', 'celów'],
+  PROFILE_SINCE: 'konto od',
+  PROFILE_COLORS: 'kolory',
+
+  // Historia (Figma 13; F17)
+  FILTER_ALL: 'Wszystkie',
+  WEEKDAYS_SHORT: ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'So', 'Nd'],
+  LEGEND_MISSED: 'pominięty',
+  LEGEND_DONE: 'wykonany',
+  LEGEND_LESS: 'mniej',
+  LEGEND_MORE: 'więcej',
+  ENTRY_NONE: 'bez wpisu',
+  DAY_DONE_OF: (dzien: string, ile: number, z: number) => `${dzien}: wykonane ${ile} z ${z}`,
+  DAY_MISSED: (dzien: string) => `${dzien}: pominięte`,
+  DAY_EMPTY: (dzien: string) => `${dzien}: bez wpisów`,
+  DAY_CLOSED: 'Ta doba jest zamknięta. Cofnąć można tylko dzisiejsze zaliczenie, do 23:59.',
+
+  // Cele (Figma 11)
+  DAILY: 'Codziennie',
+  GOAL_DELETE_NOTE: 'Usunięcie wymaga potwierdzenia i kasuje historię celu.',
+
+  // Szczegóły celu: wykres, skuteczność, historia (Figma 09, F15)
+  CHART_LABEL: (od: string, doDnia: string) => `Wykres wskaźnika celu od ${od} do ${doDnia}`,
+  CHART_TODAY: 'dziś',
+  GOAL_EFFICIENCY: 'Skuteczność',
+  GOAL_DAYS_OF: (zrobione: number, wszystkie: number) => `${zrobione} z ${wszystkie} dni`,
+  GOAL_UNDO_UNTIL: 'cofniesz do 23:59',
 } as const;

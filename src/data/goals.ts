@@ -122,3 +122,32 @@ export async function pobierzStarszeWpisy(goalId: string, dzis: Doba, ile: numbe
   if (error) throw error;
   return data as Wpis[];
 }
+
+export type WpisCelu = Wpis & { goal_id: string };
+
+/**
+ * Wpisy wszystkich celów w dobach [od, do] – kalendarz Historii (F17) i słupki dni w Statystykach.
+ * shortcut: PostgREST oddaje najwyżej 1000 wierszy, czyli ok. 30 celów na miesiąc; przy większych
+ * kontach liczenie trzeba przenieść do funkcji SQL jak get_period_summary.
+ */
+export async function pobierzWpisyOkresu(od: Doba, doDnia: Doba) {
+  const { data, error } = await supabase
+    .from('entries')
+    .select('goal_id, day, type')
+    .gte('day', od)
+    .lte('day', doDnia)
+    .order('day');
+  if (error) throw error;
+  return data as WpisCelu[];
+}
+
+/** Wszystkie wpisy jednego celu od najstarszego – wykres wskaźnika celu (F15). */
+export async function pobierzWpisyCelu(goalId: string) {
+  const { data, error } = await supabase
+    .from('entries')
+    .select('day, type')
+    .eq('goal_id', goalId)
+    .order('day');
+  if (error) throw error;
+  return data as Wpis[];
+}

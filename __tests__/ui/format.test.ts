@@ -1,6 +1,6 @@
 // Formatowanie dat, okresów i liczebników na ekranach Statystyk i szczegółów celu.
 import { okres } from '@/domain/okres';
-import { data, dataSlownie, etykietaOkresu, ile, przypomnienie } from '@/ui/format';
+import { data, dataSlownie, etykietaOkresu, ile, przypomnienie, skrot } from '@/ui/format';
 import { S } from '@/ui/strings.pl';
 
 describe('liczebniki', () => {
@@ -52,4 +52,10 @@ describe('daty i okresy', () => {
     expect(przypomnienie('07:30:00')).toBe('07:30');
     expect(przypomnienie(null)).toBeNull();
   });
+});
+
+it('skrót celu z dwóch pierwszych liter', () => {
+  expect(skrot('Trening siłowy')).toBe('TR');
+  expect(skrot('ćwiczenia')).toBe('ĆW');
+  expect(skrot('X')).toBe('X');
 });

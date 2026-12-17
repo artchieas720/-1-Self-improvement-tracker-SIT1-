@@ -22,10 +22,11 @@ type Props = {
   /** „Cofnij wykonanie” w potwierdzeniu zaliczenia. */
   onUndo: (zmiana: ZmianaWpisu) => void;
   onClose: () => void;
+  bottom?: number;
 };
 
 /** Komunikat po zaliczeniu albo cofnięciu (ICK 07b, 07c). Ten sam na Starcie i w szczegółach celu. */
-export function EntryToast({ komunikat, cele, onRetry, onUndo, onClose }: Props) {
+export function EntryToast({ komunikat, cele, onRetry, onUndo, onClose, bottom }: Props) {
   const { zmiana, error } = komunikat;
   const blad = niezapisany(komunikat, cele);
   const tresc = blad
@@ -45,5 +46,12 @@ export function EntryToast({ komunikat, cele, onRetry, onUndo, onClose }: Props)
           action: { title: S.ACTION_UNDO_TODAY, onPress: () => onUndo(zmiana) },
         };
   // nowy klucz = nowy komunikat, więc licznik znikania startuje od zera
-  return <Toast key={`${zmiana.goalId}-${zmiana.done}-${blad}`} {...tresc} onClose={onClose} />;
+  return (
+    <Toast
+      key={`${zmiana.goalId}-${zmiana.done}-${blad}`}
+      {...tresc}
+      onClose={onClose}
+      bottom={bottom}
+    />
+  );
 }

@@ -21,7 +21,17 @@ export function Sheet({ title, onClose, children }: Props) {
             borderTopRightRadius: space.xl,
           }}
         >
-          <View style={{ padding: space.l, gap: space.m }}>
+          <View
+            style={{
+              alignSelf: 'center',
+              width: 36,
+              height: 5,
+              borderRadius: 3,
+              marginTop: space.s,
+              backgroundColor: color.border,
+            }}
+          />
+          <View style={{ padding: space.l, paddingTop: space.m, gap: space.m }}>
             <Text
               accessibilityRole="header"
               style={[text.h2, { color: color.text, textAlign: 'center' }]}

@@ -1,6 +1,6 @@
 // Okresy statystyk (F16) i liczby kontrolne z SPRINT_C.md dla stanu A Oli (25.10.2026).
 import type { Doba } from '@/domain/doba';
-import { type LicznikiCelu, okres, statystykiOkresu } from '@/domain/okres';
+import { type LicznikiCelu, okres, statystykiOkresu, wykonaniaNaDzien } from '@/domain/okres';
 import { CELE, type Cel, WPISY_A0, zalicz } from './ola.fixture';
 
 const DZIS = '2026-10-25'; // niedziela, dzień zmiany czasu na zimowy
@@ -125,5 +125,24 @@ describe('statystyki okresu', () => {
       cele: [],
       pierwszyCel: null,
     });
+  });
+});
+
+describe('wykonaniaNaDzien', () => {
+  const wpisy = [
+    { goal_id: 'ES', day: '2026-10-19', type: 'done' },
+    { goal_id: 'CZ', day: '2026-10-19', type: 'done' },
+    { goal_id: 'CZ', day: '2026-10-20', type: 'missed' },
+    { goal_id: 'CZ', day: '2026-10-21', type: 'done' },
+  ];
+  it('zlicza tylko wykonania, dzień po dniu, także puste', () => {
+    const w = wykonaniaNaDzien(wpisy, '2026-10-19', '2026-10-25');
+    expect(w.map((d) => d.liczba)).toEqual([2, 0, 1, 0, 0, 0, 0]);
+    expect(w[6].dzien).toBe('2026-10-25');
+  });
+  it('filtruje po celu', () => {
+    expect(wykonaniaNaDzien(wpisy, '2026-10-19', '2026-10-21', 'CZ').map((d) => d.liczba)).toEqual([
+      1, 0, 1,
+    ]);
   });
 });

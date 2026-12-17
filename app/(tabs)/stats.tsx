@@ -1,14 +1,28 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Image,
+  type ImageSourcePropType,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { okres, type RodzajOkresu, statystykiOkresu } from '@/domain/okres';
-import { useLicznikiOkresu, usePostep } from '@/logic/usePostep';
+import { okres, type RodzajOkresu, statystykiOkresu, wykonaniaNaDzien } from '@/domain/okres';
+import { policz } from '@/domain/postep';
+import { useLicznikiOkresu, usePostep, useWpisyOkresu } from '@/logic/usePostep';
 import { Button } from '@/ui/components/Button';
+import { Chip } from '@/ui/components/Chip';
+import { IconButton } from '@/ui/components/IconButton';
 import { LoadState } from '@/ui/components/LoadState';
+import { Segment } from '@/ui/components/Segment';
 import { StaleBanner } from '@/ui/components/StaleBanner';
-import { dataSlownie, etykietaOkresu, ile, odmiana } from '@/ui/format';
+import { dataSlownie, etykietaOkresu, ile, odmiana, skrot } from '@/ui/format';
+import { IKONY } from '@/ui/ikony';
+import { useMiejsceNaPasek } from '@/ui/components/TabBar';
 import { S } from '@/ui/strings.pl';
 import { useTheme } from '@/ui/ThemeContext';
 
@@ -21,12 +35,14 @@ const RODZAJE: [RodzajOkresu, string][] = [
 /** Statystyki (ICK 12, 12a; F16): wykonania i pominięcia w tygodniu, miesiącu albo roku. */
 export default function StatystykiScreen() {
   const { color, text, space, size } = useTheme();
+  const miejsceNaPasek = useMiejsceNaPasek();
   const { goal } = useLocalSearchParams<{ goal?: string }>();
   const { dzis, postep, isError, nieaktualneOd, refetch } = usePostep();
   const [rodzaj, setRodzaj] = useState<RodzajOkresu>('miesiac');
   const [wstecz, setWstecz] = useState(0);
   const o = okres(rodzaj, dzis, wstecz);
   const liczniki = useLicznikiOkresu(o.od, o.do, dzis, !!postep);
+  const wpisy = useWpisyOkresu(o.od, o.do, dzis, !!postep);
 
   if (!postep) return <LoadState isError={isError} onRetry={() => refetch()} />;
 
@@ -49,13 +65,22 @@ export default function StatystykiScreen() {
       <ScrollView
         contentContainerStyle={{
           paddingHorizontal: size.screenMargin,
-          paddingBottom: space.xxl,
+          paddingBottom: miejsceNaPasek,
           gap: space.l,
         }}
       >
-        <Text accessibilityRole="header" style={[text.h1, { color: color.text }]}>
-          {S.TAB_STATS}
-        </Text>
+        <View
+          style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
+        >
+          <Text accessibilityRole="header" style={[text.h1, { color: color.text }]}>
+            {S.TAB_STATS}
+          </Text>
+          <IconButton
+            ikona={IKONY.kalendarz}
+            opis={S.HISTORY_TITLE}
+            onPress={() => router.push('/history')}
+          />
+        </View>
 
         {postep.cele.length === 0 ? (
           <View style={[karta, { gap: space.m, padding: space.l }]}>
@@ -69,64 +94,14 @@ export default function StatystykiScreen() {
           </View>
         ) : (
           <>
-            <View
-              accessibilityRole="tablist"
-              style={{
-                flexDirection: 'row',
-                backgroundColor: color.surface,
-                borderRadius: size.radiusPill,
-                padding: space.xs,
+            <Segment
+              opcje={RODZAJE}
+              wybrana={rodzaj}
+              onChange={(r) => {
+                setRodzaj(r);
+                setWstecz(0);
               }}
-            >
-              {RODZAJE.map(([r, nazwa]) => {
-                const wybrany = r === rodzaj;
-                return (
-                  <Pressable
-                    key={r}
-                    accessibilityRole="tab"
-                    accessibilityState={{ selected: wybrany }}
-                    onPress={() => {
-                      setRodzaj(r);
-                      setWstecz(0);
-                    }}
-                    style={{
-                      flex: 1,
-                      minHeight: size.minTouch,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      borderRadius: size.minTouch / 2,
-                      backgroundColor: wybrany ? color.primary : color.surface,
-                    }}
-                  >
-                    <Text style={[text.label, { color: wybrany ? color.onPrimary : color.text }]}>
-                      {nazwa}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Strzalka
-                znak="‹"
-                opis={S.PERIOD_PREV}
-                wylaczona={przedPierwszym}
-                onPress={() => setWstecz((w) => w + 1)}
-              />
-              <Text
-                accessibilityRole="header"
-                accessibilityLiveRegion="polite"
-                style={[text.h2, { color: color.text, flex: 1, textAlign: 'center' }]}
-              >
-                {etykietaOkresu(o)}
-              </Text>
-              <Strzalka
-                znak="›"
-                opis={S.PERIOD_NEXT}
-                wylaczona={wstecz === 0} // przyszłych okresów nie pokazujemy
-                onPress={() => setWstecz((w) => w - 1)}
-              />
-            </View>
+            />
 
             {filtr && (
               <View style={[karta, { gap: space.xs }]}>
@@ -159,14 +134,56 @@ export default function StatystykiScreen() {
             ) : (
               <>
                 <View style={[karta, { gap: space.m }]}>
-                  <Text style={[text.h2, { color: color.text }]}>{S.STATS_TOTAL}</Text>
-                  <View
-                    accessible
-                    accessibilityLabel={`${ile(st.wykonania, S.FORMS_DONE)}, ${ile(st.pominiecia, S.FORMS_MISSED)}`}
-                    style={{ flexDirection: 'row', gap: space.m }}
-                  >
-                    <Licznik liczba={st.wykonania} formy={S.FORMS_DONE} znak="✓" />
-                    <Licznik liczba={st.pominiecia} formy={S.FORMS_MISSED} znak="✕" />
+                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    <Text
+                      accessibilityRole="header"
+                      accessibilityLiveRegion="polite"
+                      style={[text.caption, { color: color.textSecondary, flex: 1 }]}
+                    >
+                      {etykietaOkresu(o)}
+                    </Text>
+                    <Strzalka
+                      ikona={IKONY.poprzedni}
+                      opis={S.PERIOD_PREV}
+                      wylaczona={przedPierwszym}
+                      onPress={() => setWstecz((w) => w + 1)}
+                    />
+                    <Strzalka
+                      ikona={IKONY.nastepny}
+                      opis={S.PERIOD_NEXT}
+                      wylaczona={wstecz === 0} // przyszłych okresów nie pokazujemy
+                      onPress={() => setWstecz((w) => w - 1)}
+                    />
+                  </View>
+                  <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.s }}>
+                    <Text
+                      style={[
+                        text.h1,
+                        { fontSize: 48, lineHeight: 56, fontWeight: '700', color: color.text },
+                      ]}
+                    >
+                      {st.wykonania}
+                    </Text>
+                    <Text style={[text.h2, { color: color.text }]}>
+                      {odmiana(st.wykonania, S.FORMS_DONE)}
+                    </Text>
+                  </View>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
+                    <Chip
+                      tekst={`✕ ${ile(st.pominiecia, S.FORMS_MISSED)}`}
+                      kolor={color.errorChipText}
+                      tlo={color.errorChipBg}
+                    />
+                    <Chip
+                      tekst={`${st.wykonania} z ${st.wykonania + st.pominiecia}`}
+                      kolor={color.inicjaly}
+                      tlo={color.inicjalyBg}
+                    />
+                    <Chip
+                      tekst={`${S.METRIC_SATURATION} ${policz(postep, dzis).kolory}%`}
+                      kolor={color.inicjaly}
+                      tlo={color.inicjalyBg}
+                    />
                   </View>
                   {st.wykonania + st.pominiecia === 0 && (
                     <Text style={[text.body, { color: color.textSecondary }]}>
@@ -175,17 +192,56 @@ export default function StatystykiScreen() {
                         : S.STATS_EMPTY}
                     </Text>
                   )}
+                  {rodzaj !== 'rok' && wpisy.data && (
+                    <Slupki
+                      dni={wykonaniaNaDzien(wpisy.data, o.od, o.do, filtr?.goal_id)}
+                      dzis={dzis}
+                      celow={filtr ? 1 : postep.cele.length}
+                    />
+                  )}
                 </View>
 
                 {!filtr && (
-                  <View style={[karta, { gap: space.s }]}>
+                  <View style={[karta, { gap: space.m }]}>
                     <Text style={[text.h2, { color: color.text }]}>{S.STATS_PER_GOAL}</Text>
                     {st.cele.map((c) => (
-                      <View key={c.goal_id} accessible style={{ minHeight: size.minTouch }}>
-                        <Text style={[text.label, { color: color.text }]}>{c.name}</Text>
-                        <Text style={[text.caption, { color: color.textSecondary }]}>
-                          {`${ile(c.wykonania, S.FORMS_DONE)} · ${ile(c.pominiecia, S.FORMS_MISSED)}`}
-                        </Text>
+                      <View
+                        key={c.goal_id}
+                        accessible
+                        style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}
+                      >
+                        <View
+                          style={{
+                            width: 40,
+                            height: 40,
+                            borderRadius: 20,
+                            backgroundColor: color.inicjalyBg,
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          }}
+                        >
+                          <Text style={[text.label, { fontSize: 15, color: color.inicjaly }]}>
+                            {skrot(c.name)}
+                          </Text>
+                        </View>
+                        <View style={{ flex: 1, gap: 4 }}>
+                          <Text style={[text.label, { color: color.text }]}>{c.name}</Text>
+                          {/* Bez procentów: % pokazujemy tylko przy Kolorach. */}
+                          <View style={{ height: 6, borderRadius: 3, backgroundColor: '#EEEEF1' }}>
+                            <View
+                              style={{
+                                height: 6,
+                                borderRadius: 3,
+                                backgroundColor: color.kolory,
+                                width: `${(100 * c.wykonania) / Math.max(1, ...st.cele.map((x) => x.wykonania))}%`,
+                              }}
+                            />
+                          </View>
+                          <Text style={[text.caption, { color: color.textSecondary }]}>
+                            {`${ile(c.wykonania, S.FORMS_DONE)} · ${ile(c.pominiecia, S.FORMS_MISSED)}`}
+                          </Text>
+                        </View>
+                        <Text style={[text.label, { color: color.text }]}>{c.wykonania}</Text>
                       </View>
                     ))}
                   </View>
@@ -199,8 +255,13 @@ export default function StatystykiScreen() {
   );
 }
 
-function Strzalka(p: { znak: string; opis: string; wylaczona: boolean; onPress: () => void }) {
-  const { color, text, size } = useTheme();
+function Strzalka(p: {
+  ikona: ImageSourcePropType;
+  opis: string;
+  wylaczona: boolean;
+  onPress: () => void;
+}) {
+  const { color, size } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
@@ -213,25 +274,65 @@ function Strzalka(p: { znak: string; opis: string; wylaczona: boolean; onPress: 
         height: size.minTouch,
         alignItems: 'center',
         justifyContent: 'center',
-        borderRadius: size.minTouch / 2,
-        backgroundColor: color.surface,
       }}
     >
-      <Text style={[text.h2, { color: p.wylaczona ? color.onPrimaryDisabled : color.text }]}>
-        {p.znak}
-      </Text>
+      <View
+        style={{
+          width: 36,
+          height: 36,
+          borderRadius: 18,
+          backgroundColor: '#F3F3F5',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <Image
+          source={p.ikona}
+          tintColor={p.wylaczona ? color.onPrimaryDisabled : color.text}
+          style={{ width: 20, height: 20 }}
+        />
+      </View>
     </Pressable>
   );
 }
 
-function Licznik(p: { liczba: number; formy: readonly [string, string, string]; znak: string }) {
+/** Słupki wykonań dzień po dniu; liczby są w tekście karty, więc czytnik je pomija. */
+function Slupki(p: { dni: { dzien: string; liczba: number }[]; dzis: string; celow: number }) {
   const { color, text } = useTheme();
+  const numer = (i: number) => Number(p.dni[i].dzien.slice(8));
   return (
-    <View style={{ flex: 1 }}>
-      <Text style={[text.h1, { color: color.text }]}>{p.liczba}</Text>
-      <Text style={[text.caption, { color: color.textSecondary }]}>
-        {`${p.znak} ${odmiana(p.liczba, p.formy)}`}
-      </Text>
+    <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={{ gap: 4 }}
+    >
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 2, height: 64 }}>
+        {p.dni.map((d) => (
+          <View
+            key={d.dzien}
+            style={{
+              flex: 1,
+              borderRadius: 2,
+              height: d.dzien > p.dzis ? 2 : Math.max(2, (64 * d.liczba) / Math.max(1, p.celow)),
+              backgroundColor:
+                d.dzien > p.dzis
+                  ? '#EEEEF1'
+                  : d.dzien === p.dzis
+                    ? color.text
+                    : d.liczba > 0
+                      ? color.kolory
+                      : '#EEEEF1',
+            }}
+          />
+        ))}
+      </View>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        {[0, Math.floor((p.dni.length - 1) / 2), p.dni.length - 1].map((i) => (
+          <Text key={i} style={[text.caption, { color: color.textSecondary }]}>
+            {numer(i)}
+          </Text>
+        ))}
+      </View>
     </View>
   );
 }
