@@ -28,22 +28,23 @@ export const S = {
   // Konto (F01, F02, ICK karta 8)
   WELCOME_TITLE: 'Codziennie o 1% lepiej.',
   WELCOME_BODY:
-    'Każde zaliczenie celu podnosi wynik o 1%, każde pominięcie obniża go o 1%. Przerwa nigdy nie zeruje postępu.',
+    'Ustal cel, zaznaczaj wykonanie i patrz, jak aplikacja z każdym dniem nabiera kolorów.',
   LOGIN_TITLE: 'Witaj ponownie',
-  REGISTER_TITLE: 'Utwórz konto',
+  REGISTER_TITLE: 'Załóż konto',
   ACTION_LOGIN: 'Zaloguj się',
   ACTION_LOGIN_LOADING: 'Logowanie…',
   ACTION_REGISTER: 'Utwórz konto',
   ACTION_REGISTER_LOADING: 'Tworzenie konta…',
   ACTION_OPEN_REGISTER: 'Załóż konto',
-  LINK_TO_REGISTER: 'Nie masz konta? Załóż je',
-  LINK_TO_LOGIN: 'Masz już konto? Zaloguj się',
   FIELD_EMAIL: 'E-mail',
   FIELD_PASSWORD: 'Hasło',
   FIELD_PASSWORD_REPEAT: 'Powtórz hasło',
   GDPR_ACCEPT: 'Zapoznałem(-am) się z klauzulą informacyjną RODO',
-  GDPR_SHOW: 'Pokaż klauzulę',
-  GDPR_HIDE: 'Ukryj klauzulę',
+  GDPR_PREFIX: 'Zapoznałem(-am) się z ',
+  GDPR_LINK: 'klauzulą informacyjną RODO',
+  LOGIN_NO_ACCOUNT: 'Nie masz konta?',
+  LOGIN_NO_ACCOUNT_LINK: 'Załóż je',
+  REGISTER_HAVE_ACCOUNT: 'Masz już konto?',
   // SWS Załącznik 4A
   GDPR_CLAUSE:
     'Administratorem danych osobowych przetwarzanych w projekcie dydaktycznym „1%” (SIT1%) realizowanym w Polsko-Japońskiej Akademii Technik Komputerowych w Gdańsku jest zespół projektowy Grupy 52 (kontakt: przez repozytorium projektu / opiekuna przedmiotu). Przetwarzamy wyłącznie Twój adres e-mail oraz wprowadzone przez Ciebie dane o celach i historii ich wykonania w celu umożliwienia logowania i działania funkcji aplikacji (art. 6 ust. 1 lit. a i b RODO). Dane są przechowywane na serwerach usługi Supabase zlokalizowanych w Unii Europejskiej i chronione mechanizmem izolacji kont (Row Level Security). Nie przekazujemy danych podmiotom reklamowym ani nie stosujemy narzędzi śledzących. W każdej chwili masz prawo wglądu do swoich danych, ich modyfikacji oraz natychmiastowego, trwałego usunięcia konta wraz ze wszystkimi danymi bezpośrednio w aplikacji (Profil → Usuń konto). Po zakończeniu odbioru dydaktycznego projektu wszystkie konta testowe zostaną trwale usunięte.',
@@ -302,4 +303,8 @@ export const S = {
   GOAL_EFFICIENCY: 'Skuteczność',
   GOAL_DAYS_OF: (zrobione: number, wszystkie: number) => `${zrobione} z ${wszystkie} dni`,
   GOAL_UNDO_UNTIL: 'cofniesz do 23:59',
+  ENTRY_DONE_SHORT: 'Zaliczone',
+  ENTRY_MISSED_SHORT: 'Pominięte',
+  ACTION_UNDO_SHORT: 'Cofnij',
+  YESTERDAY: 'Wczoraj',
 } as const;

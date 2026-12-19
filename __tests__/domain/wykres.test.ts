@@ -1,5 +1,5 @@
 import type { Wpis } from '@/domain/postep';
-import { seriaCelu } from '@/domain/wykres';
+import { seriaCelu, zmianyWpisow } from '@/domain/wykres';
 import { wskaznikCelu } from '@/domain/wskaznik';
 
 const WPISY: Wpis[] = [
@@ -41,5 +41,23 @@ describe('seriaCelu', () => {
       '2026-10-04',
     );
     expect(bez[0].wartosc).toBeCloseTo(wskaznikCelu(2, 1));
+  });
+});
+
+describe('zmianyWpisow', () => {
+  it('liczy zmianę wskaźnika po każdym wpisie i dopisuje dzisiejsze zaliczenie', () => {
+    const z = zmianyWpisow(WPISY, '2026-10-04', true);
+    expect(z.get('2026-10-01')).toBe(1);
+    expect(z.get('2026-10-02')).toBe(-1);
+    expect(z.get('2026-10-03')).toBe(1);
+    expect(z.get('2026-10-04')).toBe(1);
+  });
+
+  it('pomija dziś, gdy niezaliczone', () => {
+    expect(
+      zmianyWpisow([...WPISY, { day: '2026-10-04', type: 'done' }], '2026-10-04', false).has(
+        '2026-10-04',
+      ),
+    ).toBe(false);
   });
 });

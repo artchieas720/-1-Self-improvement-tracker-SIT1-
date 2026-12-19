@@ -26,6 +26,8 @@ export const theme = {
     inicjalyBg: '#E6DFF2', // kółko ze skrótem celu, jedno dla wszystkich celów (WO05)
     inicjaly: '#402C63',
     odznaka: '#0A7D52',
+    wykres: '#3B5BFF', // słupki dni w Statystykach (Figma), bez tekstu
+    wykresBg: '#E4E9FF', // chip „x z y”, tekst color.link (≥ 4,5:1)
   },
   // Pięć rozmiarów, sześć stylów (display, H1, H2, body, label, caption).
   text: {

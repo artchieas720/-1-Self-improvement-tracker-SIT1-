@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Image, type ImageSourcePropType, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -83,39 +83,28 @@ export default function ProfilScreen() {
                 key={podpis}
                 style={{
                   flex: 1,
-                  backgroundColor: color.surface,
+                  backgroundColor: 'rgba(255,255,255,0.45)',
+                  borderWidth: 1,
+                  borderColor: 'rgba(255,255,255,0.6)',
                   borderRadius: 16,
                   padding: space.s,
                   alignItems: 'center',
                 }}
               >
                 <Text style={[text.label, { color: color.text }]}>{wartosc}</Text>
-                <Text style={[text.caption, { color: color.textSecondary }]}>{podpis}</Text>
+                <Text style={[text.caption, { color: color.textOnBg }]}>{podpis}</Text>
               </View>
             ))}
           </View>
         </Glass>
 
         {zgoda && (
-          <View style={{ gap: space.s }}>
-            <View style={karta}>
-              <View
-                style={{
-                  minHeight: 56,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: space.s,
-                  paddingHorizontal: space.m,
-                }}
-              >
-                <Image
-                  source={IKONY.dzwonek}
-                  tintColor={color.text}
-                  style={{ width: 20, height: 20 }}
-                />
-                <Text style={[text.body, { color: color.text, flex: 1 }]}>
-                  {S.CHANNEL_REMINDERS}
-                </Text>
+          <View style={karta}>
+            <Wiersz
+              ikona={IKONY.dzwonek}
+              tekst={S.CHANNEL_REMINDERS}
+              podpis={zgoda === 'jest' ? S.NOTIFICATIONS_ON : S.NOTIFICATIONS_OFF}
+              prawo={
                 <Przelacznik
                   opis={S.CHANNEL_REMINDERS}
                   value={zgoda === 'jest'}
@@ -123,11 +112,8 @@ export default function ProfilScreen() {
                     zgoda === 'mozna_zapytac' ? void poprosOZgode() : otworzUstawienia()
                   }
                 />
-              </View>
-            </View>
-            <Text style={[text.caption, { color: color.textOnBg, paddingHorizontal: space.s }]}>
-              {zgoda === 'jest' ? `✓ ${S.NOTIFICATIONS_ON}` : `✕ ${S.NOTIFICATIONS_OFF}`}
-            </Text>
+              }
+            />
           </View>
         )}
 
@@ -140,21 +126,21 @@ export default function ProfilScreen() {
           />
         </View>
 
-        <View style={karta}>
-          <Wiersz
-            ikona={IKONY.wyloguj}
-            tekst={S.ACTION_LOGOUT}
-            kolor={color.error}
-            onPress={() => supabase.auth.signOut()}
-          />
-        </View>
-
         <View style={{ gap: space.s }}>
           <View style={karta}>
+            <Wiersz
+              ikona={IKONY.wyloguj}
+              tekst={S.ACTION_LOGOUT}
+              kolor={color.error}
+              tloIkony="#FBE3E7"
+              onPress={() => supabase.auth.signOut()}
+            />
+            <View style={{ height: 1, backgroundColor: color.border, marginLeft: 60 }} />
             <Wiersz
               ikona={IKONY.usun}
               tekst={S.DELETE_ACCOUNT}
               kolor={color.error}
+              tloIkony="#FBE3E7"
               onPress={() => setUsuwanie(true)}
             />
           </View>
@@ -169,40 +155,67 @@ export default function ProfilScreen() {
   );
 }
 
-/** Wiersz listy w białej karcie (Figma 15): ikona, etykieta, opcjonalnie strzałka. */
+/** Wiersz listy w białej karcie (Figma 15): 32 px koło z ikoną, etykieta, podpis, strzałka lub element po prawej. */
 function Wiersz({
   ikona,
   tekst,
+  podpis,
   kolor,
+  tloIkony = '#F1F1F4',
   dalej = false,
+  prawo,
   onPress,
 }: {
   ikona: ImageSourcePropType;
   tekst: string;
+  podpis?: string;
   kolor?: string;
+  tloIkony?: string;
   dalej?: boolean;
-  onPress: () => void;
+  prawo?: ReactNode;
+  onPress?: () => void;
 }) {
   const { color, text, space } = useTheme();
   const barwa = kolor ?? color.text;
+  const tresc = (
+    <>
+      <View
+        style={{
+          width: 32,
+          height: 32,
+          borderRadius: 16,
+          backgroundColor: tloIkony,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <Image source={ikona} tintColor={barwa} style={{ width: 18, height: 18 }} />
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text style={[text.body, { color: barwa }]}>{tekst}</Text>
+        {podpis && <Text style={[text.caption, { color: color.textSecondary }]}>{podpis}</Text>}
+      </View>
+      {prawo}
+      {dalej && (
+        <Image source={IKONY.dalej} tintColor={color.text} style={{ width: 20, height: 20 }} />
+      )}
+    </>
+  );
+  const styl = {
+    minHeight: 52,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.s,
+    paddingHorizontal: space.m,
+  } as const;
+  if (!onPress) return <View style={styl}>{tresc}</View>;
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => ({
-        minHeight: 56,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: space.s,
-        paddingHorizontal: space.m,
-        opacity: pressed ? 0.7 : 1,
-      })}
+      style={({ pressed }) => [styl, { opacity: pressed ? 0.7 : 1 }]}
     >
-      <Image source={ikona} tintColor={barwa} style={{ width: 20, height: 20 }} />
-      <Text style={[text.body, { color: barwa, flex: 1 }]}>{tekst}</Text>
-      {dalej && (
-        <Image source={IKONY.dalej} tintColor={color.text} style={{ width: 20, height: 20 }} />
-      )}
+      {tresc}
     </Pressable>
   );
 }

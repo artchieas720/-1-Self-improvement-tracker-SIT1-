@@ -6,6 +6,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  StyleSheet,
   Text,
   TextInput,
   View,
@@ -87,6 +88,12 @@ export function GoalForm({ title, saveTitle, discardTitle, initial, hint, onSave
     }
   };
 
+  const wierszKarty = {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.m,
+    minHeight: 52,
+  } as const;
   const card = {
     backgroundColor: color.surface,
     borderRadius: space.l,
@@ -100,6 +107,17 @@ export function GoalForm({ title, saveTitle, discardTitle, initial, hint, onSave
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
       >
+        {/* uchwyt arkusza z Figmy */}
+        <View
+          style={{
+            alignSelf: 'center',
+            width: 36,
+            height: 5,
+            borderRadius: 3,
+            backgroundColor: color.border,
+            marginTop: space.s,
+          }}
+        />
         <ScrollView
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ padding: size.screenMargin, gap: space.m }}
@@ -152,19 +170,18 @@ export function GoalForm({ title, saveTitle, discardTitle, initial, hint, onSave
             value={pola.description}
             onChangeText={set('description')}
             multiline
-            style={{ height: 96, textAlignVertical: 'top', paddingTop: space.s }}
+            // rośnie z tekstem; wysokość 'auto' zdejmuje stałe 26 z TextField
+            style={{ height: 'auto', minHeight: 26, textAlignVertical: 'top' }}
             error={bledy.description && S.ERROR_GOAL_DESCRIPTION}
           />
-          <View style={card}>
-            <View
-              style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: 56 }}
-            >
+          <View style={[card, { paddingVertical: 0, gap: 0 }]}>
+            <View style={wierszKarty}>
               <Image
                 source={IKONY.dzwonek}
                 tintColor={color.text}
                 style={{ width: 24, height: 24 }}
               />
-              <Text style={[text.label, { color: color.text, flex: 1 }]}>{S.FIELD_REMINDER}</Text>
+              <Text style={[text.body, { color: color.text, flex: 1 }]}>{S.FIELD_REMINDER}</Text>
               <Przelacznik
                 opis={S.FIELD_REMINDER}
                 value={przyp}
@@ -176,14 +193,14 @@ export function GoalForm({ title, saveTitle, discardTitle, initial, hint, onSave
             </View>
             {przyp ? (
               <>
-                <View style={{ height: 1, backgroundColor: color.border }} />
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
+                <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: color.border }} />
+                <View style={wierszKarty}>
                   <Image
                     source={IKONY.godzina}
                     tintColor={color.text}
                     style={{ width: 24, height: 24 }}
                   />
-                  <Text style={[text.label, { color: color.text, flex: 1 }]}>{S.FIELD_TIME}</Text>
+                  <Text style={[text.body, { color: color.text, flex: 1 }]}>{S.FIELD_TIME}</Text>
                   <TextInput
                     accessibilityLabel={S.FIELD_GOAL_REMINDER}
                     value={pola.reminder}
@@ -197,17 +214,28 @@ export function GoalForm({ title, saveTitle, discardTitle, initial, hint, onSave
                       minWidth: 80,
                       textAlign: 'right',
                       fontSize: text.body.fontSize,
+                      fontWeight: '700',
                       color: color.text,
                     }}
                   />
+                  <Text accessible={false} style={[text.body, { color: color.textSecondary }]}>
+                    ›
+                  </Text>
                 </View>
                 {bledy.reminder ? (
-                  <Text accessibilityRole="alert" style={[text.caption, { color: color.error }]}>
+                  <Text
+                    accessibilityRole="alert"
+                    style={[text.caption, { color: color.error, paddingBottom: space.s }]}
+                  >
                     {`⚠ ${S.ERROR_GOAL_REMINDER}`}
                   </Text>
                 ) : null}
                 {/* 10c: zgoda odrzucona na stałe – zapis i tak przechodzi */}
-                {pola.reminder.trim() && zgoda === 'brak' ? <ReminderStatus /> : null}
+                {pola.reminder.trim() && zgoda === 'brak' ? (
+                  <View style={{ paddingBottom: space.m }}>
+                    <ReminderStatus />
+                  </View>
+                ) : null}
               </>
             ) : null}
           </View>
@@ -224,13 +252,15 @@ export function GoalForm({ title, saveTitle, discardTitle, initial, hint, onSave
               </Text>
             </View>
           ) : null}
+        </ScrollView>
+        <View style={{ padding: size.screenMargin }}>
           <Button
             title={error ? S.ACTION_RETRY : saveTitle}
             loadingTitle={S.ACTION_SAVE_LOADING}
             loading={loading}
             onPress={save}
           />
-        </ScrollView>
+        </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

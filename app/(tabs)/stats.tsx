@@ -133,7 +133,7 @@ export default function StatystykiScreen() {
               </View>
             ) : (
               <>
-                <View style={[karta, { gap: space.m }]}>
+                <View style={[karta, { gap: space.s }]}>
                   <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                     <Text
                       accessibilityRole="header"
@@ -170,14 +170,14 @@ export default function StatystykiScreen() {
                   </View>
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
                     <Chip
-                      tekst={`✕ ${ile(st.pominiecia, S.FORMS_MISSED)}`}
+                      tekst={ile(st.pominiecia, S.FORMS_MISSED)}
                       kolor={color.errorChipText}
                       tlo={color.errorChipBg}
                     />
                     <Chip
                       tekst={`${st.wykonania} z ${st.wykonania + st.pominiecia}`}
-                      kolor={color.inicjaly}
-                      tlo={color.inicjalyBg}
+                      kolor={color.link}
+                      tlo={color.wykresBg}
                     />
                     <Chip
                       tekst={`${S.METRIC_SATURATION} ${policz(postep, dzis).kolory}%`}
@@ -197,6 +197,7 @@ export default function StatystykiScreen() {
                       dni={wykonaniaNaDzien(wpisy.data, o.od, o.do, filtr?.goal_id)}
                       dzis={dzis}
                       celow={filtr ? 1 : postep.cele.length}
+                      tydzien={rodzaj === 'tydzien'}
                     />
                   )}
                 </View>
@@ -241,7 +242,7 @@ export default function StatystykiScreen() {
                             {`${ile(c.wykonania, S.FORMS_DONE)} · ${ile(c.pominiecia, S.FORMS_MISSED)}`}
                           </Text>
                         </View>
-                        <Text style={[text.label, { color: color.text }]}>{c.wykonania}</Text>
+                        <Text style={[text.h2, { color: color.text }]}>{c.wykonania}</Text>
                       </View>
                     ))}
                   </View>
@@ -297,39 +298,60 @@ function Strzalka(p: {
 }
 
 /** Słupki wykonań dzień po dniu; liczby są w tekście karty, więc czytnik je pomija. */
-function Slupki(p: { dni: { dzien: string; liczba: number }[]; dzis: string; celow: number }) {
+function Slupki(p: {
+  dni: { dzien: string; liczba: number }[];
+  dzis: string;
+  celow: number;
+  tydzien: boolean;
+}) {
   const { color, text } = useTheme();
   const numer = (i: number) => Number(p.dni[i].dzien.slice(8));
+  const ostatni = p.dni.length - 1;
+  const etykiety = p.tydzien
+    ? p.dni.map((d) => S.WEEKDAYS_SHORT[(new Date(`${d.dzien}T00:00:00Z`).getUTCDay() + 6) % 7])
+    : [numer(0), numer(Math.floor(ostatni / 2)), numer(ostatni)];
   return (
     <View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       style={{ gap: 4 }}
     >
-      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 2, height: 64 }}>
-        {p.dni.map((d) => (
-          <View
-            key={d.dzien}
-            style={{
-              flex: 1,
-              borderRadius: 2,
-              height: d.dzien > p.dzis ? 2 : Math.max(2, (64 * d.liczba) / Math.max(1, p.celow)),
-              backgroundColor:
-                d.dzien > p.dzis
-                  ? '#EEEEF1'
-                  : d.dzien === p.dzis
-                    ? color.text
-                    : d.liczba > 0
-                      ? color.kolory
-                      : '#EEEEF1',
-            }}
-          />
-        ))}
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', height: 80 }}>
+        {p.dni.map((d) => {
+          const aktywny = d.dzien <= p.dzis && d.liczba > 0;
+          return (
+            <View
+              key={d.dzien}
+              style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end', height: 80 }}
+            >
+              {aktywny ? (
+                <View
+                  style={{
+                    width: p.tydzien ? 8 : 4,
+                    borderRadius: 2,
+                    height: Math.max(6, (80 * d.liczba) / Math.max(1, p.celow)),
+                    backgroundColor: d.dzien === p.dzis ? color.text : color.wykres,
+                  }}
+                />
+              ) : (
+                // kropka na przerywanej linii: dzień bez wykonań albo przyszły
+                <View
+                  style={{
+                    width: 4,
+                    height: 3,
+                    borderRadius: 1.5,
+                    backgroundColor: d.dzien === p.dzis ? color.text : '#D1D1D6',
+                  }}
+                />
+              )}
+            </View>
+          );
+        })}
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        {[0, Math.floor((p.dni.length - 1) / 2), p.dni.length - 1].map((i) => (
+        {etykiety.map((e, i) => (
           <Text key={i} style={[text.caption, { color: color.textSecondary }]}>
-            {numer(i)}
+            {e}
           </Text>
         ))}
       </View>

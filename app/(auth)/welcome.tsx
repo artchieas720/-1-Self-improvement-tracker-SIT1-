@@ -24,37 +24,39 @@ export default function WelcomeScreen() {
         <Text accessibilityRole="header" style={[text.h1, { color: BIALY }]}>
           {S.BRAND}
         </Text>
-        <View style={{ marginTop: space.m }}>
+        <View style={{ marginTop: space.s }}>
           <KartyPowitania />
         </View>
-        <View style={{ flex: 1, justifyContent: 'flex-end', gap: space.s, paddingBottom: space.m }}>
+        {/* tytuł tuż pod kartami, jak w Figmie; przyciski odpycha elastyczna przestrzeń */}
+        <View style={{ marginTop: 18, gap: space.s }}>
           <Text style={[text.h1, { color: BIALY, fontSize: 34, lineHeight: 40 }]}>
-            {S.WELCOME_TITLE}
+            {S.WELCOME_TITLE.replace(' o ', '\no ')}
           </Text>
           <Text style={[text.body, { color: BIALY, opacity: 0.8 }]}>{S.WELCOME_BODY}</Text>
-          <View style={{ gap: space.s, marginTop: space.m }}>
-            <Button
-              variant="surface"
-              title={S.ACTION_OPEN_REGISTER}
-              onPress={() => router.push('/register')}
-            />
-            {/* szkło jest jasne (biel 88%), więc biały napis wymaga własnej pigułki */}
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => router.push('/login')}
-              style={{
-                height: size.button,
-                borderRadius: size.radiusPill,
-                alignItems: 'center',
-                justifyContent: 'center',
-                borderWidth: 1,
-                borderColor: 'rgba(255,255,255,0.4)',
-                backgroundColor: 'rgba(255,255,255,0.12)',
-              }}
-            >
-              <Text style={[text.label, { color: BIALY }]}>{S.ACTION_LOGIN}</Text>
-            </Pressable>
-          </View>
+        </View>
+        <View style={{ flex: 1 }} />
+        <View style={{ gap: space.s, paddingBottom: space.m }}>
+          <Button
+            variant="surface"
+            title={S.ACTION_OPEN_REGISTER}
+            onPress={() => router.push('/register')}
+          />
+          {/* szkło jest jasne (biel 88%), więc biały napis wymaga własnej pigułki */}
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push('/login')}
+            style={{
+              height: size.button,
+              borderRadius: size.radiusPill,
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderWidth: 1,
+              borderColor: 'rgba(255,255,255,0.4)',
+              backgroundColor: 'rgba(255,255,255,0.12)',
+            }}
+          >
+            <Text style={[text.label, { color: BIALY }]}>{S.ACTION_LOGIN}</Text>
+          </Pressable>
         </View>
       </SafeAreaView>
     </View>
