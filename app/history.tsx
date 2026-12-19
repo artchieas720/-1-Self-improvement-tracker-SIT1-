@@ -57,7 +57,13 @@ export default function HistoriaScreen() {
     }
     if (st.rodzaj === 'pominiety')
       return { st, tlo: color.errorChipBg, tekst: color.errorChipText, znak: '✕' };
-    return { st, tlo: undefined, tekst: color.textSecondary, znak: '' };
+    // przeszłe doby bez danych: jasnoszara kafelka, przyszłe tylko przerywany obrys
+    return {
+      st,
+      tlo: d > dzis ? undefined : 'rgba(11,11,15,0.07)',
+      tekst: color.textOnBg,
+      znak: '',
+    };
   };
 
   const opisDnia = (d: Doba) => {
@@ -150,22 +156,31 @@ export default function HistoriaScreen() {
               ].map(({ id, nazwa }) => {
                 const aktywny = id === goalId;
                 const tresc = (
-                  <Text style={[text.label, { color: aktywny ? color.onPrimary : color.text }]}>
+                  <Text
+                    style={[
+                      text.caption,
+                      {
+                        fontSize: 14,
+                        fontWeight: '500',
+                        color: aktywny ? color.onPrimary : color.text,
+                      },
+                    ]}
+                  >
                     {nazwa}
                   </Text>
                 );
                 const styl = {
-                  minHeight: 40,
-                  paddingHorizontal: space.m,
+                  height: 32,
+                  paddingHorizontal: 14,
                   justifyContent: 'center' as const,
-                  borderRadius: 20,
+                  borderRadius: 16,
                 };
                 return (
                   <Pressable
                     key={id ?? 'wszystkie'}
                     accessibilityRole="tab"
                     accessibilityState={{ selected: aktywny }}
-                    hitSlop={4}
+                    hitSlop={8}
                     onPress={() => setFiltr(id)}
                   >
                     {aktywny ? (
@@ -178,15 +193,12 @@ export default function HistoriaScreen() {
               })}
             </ScrollView>
 
-            <View style={[karta, { gap: space.s }]}>
+            <Glass nadTrescia style={{ borderRadius: space.l, padding: space.m, gap: space.s }}>
               <View style={{ flexDirection: 'row' }}>
                 {S.WEEKDAYS_SHORT.map((n) => (
                   <Text
                     key={n}
-                    style={[
-                      text.caption,
-                      { color: color.textSecondary, flex: 1, textAlign: 'center' },
-                    ]}
+                    style={[text.caption, { color: color.textOnBg, flex: 1, textAlign: 'center' }]}
                   >
                     {n}
                   </Text>
@@ -242,30 +254,26 @@ export default function HistoriaScreen() {
                   paddingTop: space.s,
                 }}
               >
-                <Text style={[text.caption, { color: color.textSecondary }]}>
+                <Text style={[text.caption, { color: color.textOnBg }]}>
                   {`✕ ${S.LEGEND_MISSED}`}
                 </Text>
                 {wszystkieCele && (
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
-                    <Text style={[text.caption, { color: color.textSecondary }]}>
-                      {S.LEGEND_LESS}
-                    </Text>
+                    <Text style={[text.caption, { color: color.textOnBg }]}>{S.LEGEND_LESS}</Text>
                     {ODCIENIE.map((c) => (
                       <View
                         key={c}
                         style={{ width: 12, height: 12, borderRadius: 3, backgroundColor: c }}
                       />
                     ))}
-                    <Text style={[text.caption, { color: color.textSecondary }]}>
-                      {S.LEGEND_MORE}
-                    </Text>
+                    <Text style={[text.caption, { color: color.textOnBg }]}>{S.LEGEND_MORE}</Text>
                   </View>
                 )}
-                <Text style={[text.caption, { color: color.textSecondary }]}>
+                <Text style={[text.caption, { color: color.textOnBg }]}>
                   {`✓ ${S.LEGEND_DONE}`}
                 </Text>
               </View>
-            </View>
+            </Glass>
 
             {wpisy.isError && !wpisy.data ? (
               <View style={[karta, { gap: space.s }]}>
@@ -313,7 +321,7 @@ function DzienKarta(p: {
         backgroundColor: color.surface,
         borderRadius: space.l,
         padding: space.m,
-        gap: space.s,
+        gap: space.xs,
       }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
@@ -350,8 +358,8 @@ function DzienKarta(p: {
               gap: space.s,
             }}
           >
-            <Text style={[text.label, { color: color.text }]}>{znak}</Text>
-            <Text style={[text.label, { color: color.text, flex: 1 }]}>{c.name}</Text>
+            <Text style={[text.body, { fontSize: 15, color: color.text, width: 16 }]}>{znak}</Text>
+            <Text style={[text.body, { fontSize: 15, color: color.text, flex: 1 }]}>{c.name}</Text>
             <Text style={[text.caption, { color: color.textSecondary }]}>{opis}</Text>
           </View>
         );

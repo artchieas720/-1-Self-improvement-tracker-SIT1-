@@ -4,9 +4,10 @@ import { ActivityIndicator, Image, Pressable, ScrollView, Text, View } from 'rea
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { okres, type RodzajOkresu } from '@/domain/okres';
-import { ostatnieWpisy, policz } from '@/domain/postep';
+import { policz } from '@/domain/postep';
+import { dodajDni } from '@/domain/doba';
 import { delta } from '@/domain/wskaznik';
-import { seriaCelu } from '@/domain/wykres';
+import { seriaCelu, zmianyWpisow } from '@/domain/wykres';
 import { usePostep, useWpisyCelu, useZmianaWpisu, type ZmianaWpisu } from '@/logic/usePostep';
 import { Button } from '@/ui/components/Button';
 import { Chip } from '@/ui/components/Chip';
@@ -16,10 +17,9 @@ import { Glass } from '@/ui/components/Glass';
 import { IconButton } from '@/ui/components/IconButton';
 import { LoadState } from '@/ui/components/LoadState';
 import { ReminderStatus } from '@/ui/components/ReminderStatus';
-import { Segment } from '@/ui/components/Segment';
 import { StaleBanner } from '@/ui/components/StaleBanner';
 import { UndoSheet } from '@/ui/components/UndoSheet';
-import { Wykres } from '@/ui/components/Wykres';
+import { krotka, Wykres } from '@/ui/components/Wykres';
 import { data, liczba, pkt, przypomnienie, skrot, zmianaPkt } from '@/ui/format';
 import { IKONY } from '@/ui/ikony';
 import { S } from '@/ui/strings.pl';
@@ -77,14 +77,13 @@ export default function GoalDetailsScreen() {
   const [calkowita, ulamek] = liczba(cel.wskaznik).split(',');
   const godz = przypomnienie(cel.reminder_time);
   const wszystkie = wpisy.data ?? [];
-  const lista = ostatnieWpisy(
-    cel.today_done,
-    wszystkie
-      .filter((w) => w.day < dzis)
-      .reverse()
-      .slice(0, OSTATNIE_WPISY),
-    dzis,
-  );
+  // dzisiejsze zaliczenie siedzi w dolnym pasku, nie na liście
+  const lista = wszystkie
+    .filter((w) => w.day < dzis)
+    .reverse()
+    .slice(0, OSTATNIE_WPISY);
+  const zmiany = zmianyWpisow(wszystkie, dzis, cel.today_done);
+  const wczoraj = dodajDni(dzis, -1);
   const seria = seriaCelu(wszystkie, cel.created_on, dzis, cel.today_done, okres(rodzaj, dzis).od);
   const odSkutecznosci = cel.done_count + cel.missed_count;
   const odStartu = delta(100, cel.wskaznik);
@@ -104,7 +103,7 @@ export default function GoalDetailsScreen() {
       <ScrollView
         contentContainerStyle={{
           paddingHorizontal: size.screenMargin,
-          paddingBottom: 2 * space.xxl,
+          paddingBottom: 72 + 3 * space.m + space.l, // miejsce pod pływającym paskiem
           gap: space.l,
         }}
       >
@@ -161,7 +160,7 @@ export default function GoalDetailsScreen() {
           </View>
           <Text
             accessibilityRole="header"
-            style={[text.h2, { color: color.text, textAlign: 'center' }]}
+            style={[text.body, { color: color.text, textAlign: 'center' }]}
           >
             {cel.name}
           </Text>
@@ -170,7 +169,6 @@ export default function GoalDetailsScreen() {
               {cel.description}
             </Text>
           ) : null}
-          <Text style={[text.caption, { color: color.textOnBg }]}>{S.METRIC_GOAL}</Text>
           <Text
             accessibilityLabel={`${S.METRIC_GOAL} ${pkt(cel.wskaznik)}`}
             style={[text.display, { color: color.text }]}
@@ -187,26 +185,43 @@ export default function GoalDetailsScreen() {
 
         {nieaktualneOd && <StaleBanner od={nieaktualneOd} onRetry={() => refetch()} />}
 
-        {!cel.today_done && (
-          <Button
-            title={S.ACTION_COMPLETE_TODAY}
-            loading={zapis}
-            loadingTitle={S.STATUS_SAVING}
-            onPress={() => wyslij({ ...wpis, done: true })}
-          />
-        )}
-
-        <Segment
-          opcje={
+        <View style={{ flexDirection: 'row', justifyContent: 'center', gap: space.s }}>
+          {(
             [
               ['tydzien', S.PERIOD_WEEK],
               ['miesiac', S.PERIOD_MONTH],
               ['rok', S.PERIOD_YEAR],
             ] as const
-          }
-          wybrana={rodzaj}
-          onChange={setRodzaj}
-        />
+          ).map(([k, nazwa]) => {
+            const wybrana = k === rodzaj;
+            const pigulka = {
+              height: 36,
+              paddingHorizontal: space.m,
+              borderRadius: 18,
+              alignItems: 'center',
+              justifyContent: 'center',
+            } as const;
+            return (
+              <Pressable
+                key={k}
+                accessibilityRole="button"
+                accessibilityState={{ selected: wybrana }}
+                hitSlop={6}
+                onPress={() => setRodzaj(k)}
+              >
+                {wybrana ? (
+                  <View style={[pigulka, { backgroundColor: color.primary }]}>
+                    <Text style={[text.caption, { color: color.onPrimary }]}>{nazwa}</Text>
+                  </View>
+                ) : (
+                  <Glass style={pigulka}>
+                    <Text style={[text.caption, { color: color.text }]}>{nazwa}</Text>
+                  </Glass>
+                )}
+              </Pressable>
+            );
+          })}
+        </View>
 
         <View style={karta}>
           {!wpisy.data ? (
@@ -282,34 +297,28 @@ export default function GoalDetailsScreen() {
             <Text style={[text.body, { color: color.textSecondary }]}>{S.ENTRIES_EMPTY}</Text>
           ) : (
             lista.map((w) => {
-              const dzisiejszy = w.day === dzis;
               const wykonanie = w.type === 'done';
-              const typ = wykonanie ? S.ENTRY_DONE : S.ENTRY_MISSED;
-              const tytul = dzisiejszy ? S.STATUS_DONE_TODAY : typ;
+              const typ = wykonanie ? S.ENTRY_DONE_SHORT : S.ENTRY_MISSED_SHORT;
+              const zm = zmiany.get(w.day) ?? 0;
               return (
-                <View key={w.day} style={[wiersz, { gap: space.s, minHeight: size.minTouch + 8 }]}>
+                <View key={w.day}>
+                  {w.day === wczoraj && (
+                    <Text style={[text.caption, { color: color.textSecondary }]}>
+                      {S.YESTERDAY}
+                    </Text>
+                  )}
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel={`${dzisiejszy ? S.TODAY : data(w.day)}: ${tytul}`}
-                    // dzisiejsze wykonanie cofa pigułka obok, starszy wpis pokazuje 09a
-                    disabled={dzisiejszy}
+                    accessibilityLabel={`${data(w.day)}: ${typ}, ${zmianaPkt(zm)}`}
+                    // starszy wpis pokazuje 09a (zamknięta doba)
                     onPress={() => setCofany({ ...wpis, dzis: w.day, done: false })}
-                    style={[wiersz, { flex: 1, gap: space.s }]}
+                    style={[wiersz, { gap: space.s, minHeight: size.minTouch + 8 }]}
                   >
-                    <View
-                      style={kolo(
-                        36,
-                        dzisiejszy
-                          ? color.primary
-                          : wykonanie
-                            ? color.successChipBg
-                            : color.errorChipBg,
-                      )}
-                    >
+                    <View style={kolo(40, wykonanie ? color.successChipBg : color.errorChipBg)}>
                       {wykonanie ? (
                         <Image
                           source={IKONY.check}
-                          tintColor={dzisiejszy ? color.onPrimary : color.success}
+                          tintColor={color.success}
                           style={{ width: 18, height: 18 }}
                         />
                       ) : (
@@ -317,42 +326,15 @@ export default function GoalDetailsScreen() {
                       )}
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text style={[text.label, { color: color.text }]}>{tytul}</Text>
+                      <Text style={[text.label, { color: color.text }]}>{typ}</Text>
                       <Text style={[text.caption, { color: color.textSecondary }]}>
-                        {dzisiejszy ? S.GOAL_UNDO_UNTIL : data(w.day)}
+                        {krotka(w.day)}
                       </Text>
                     </View>
+                    <Text style={[text.label, { color: wykonanie ? color.success : color.error }]}>
+                      {zmianaPkt(zm)}
+                    </Text>
                   </Pressable>
-                  {dzisiejszy && (
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityState={{ disabled: zapis, busy: zapis }}
-                      disabled={zapis}
-                      onPress={() => setCofany({ ...wpis, done: false })}
-                      style={{ opacity: zapis ? 0.5 : 1 }}
-                    >
-                      <Glass
-                        interactive
-                        style={[
-                          wiersz,
-                          {
-                            gap: space.xs,
-                            paddingHorizontal: space.m,
-                            borderRadius: size.minTouch / 2,
-                          },
-                        ]}
-                      >
-                        <Image
-                          source={IKONY.cofnij}
-                          tintColor={color.text}
-                          style={{ width: 16, height: 16 }}
-                        />
-                        <Text style={[text.caption, { color: color.text }]}>
-                          {zapis ? S.STATUS_SAVING : S.ACTION_UNDO_TODAY}
-                        </Text>
-                      </Glass>
-                    </Pressable>
-                  )}
                 </View>
               );
             })
@@ -360,9 +342,80 @@ export default function GoalDetailsScreen() {
         </View>
       </ScrollView>
 
+      <View
+        style={{
+          position: 'absolute',
+          left: size.screenMargin,
+          right: size.screenMargin,
+          bottom: space.m,
+        }}
+      >
+        {cel.today_done ? (
+          <Glass
+            nadTrescia
+            style={{
+              height: 72,
+              borderRadius: space.l + space.xs,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: space.s + space.xs,
+              paddingHorizontal: space.m,
+            }}
+          >
+            <View style={kolo(40, color.success)}>
+              <Image
+                source={IKONY.check}
+                tintColor={color.onPrimary}
+                style={{ width: 20, height: 20 }}
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={[text.label, { color: color.text }]}>{S.STATUS_DONE_TODAY}</Text>
+              <Text style={[text.caption, { color: color.textOnBg }]}>{S.GOAL_UNDO_UNTIL}</Text>
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={S.ACTION_UNDO_TODAY}
+              accessibilityState={{ disabled: zapis, busy: zapis }}
+              disabled={zapis}
+              hitSlop={6}
+              onPress={() => setCofany({ ...wpis, done: false })}
+              style={[
+                wiersz,
+                {
+                  gap: space.xs,
+                  height: 44,
+                  paddingHorizontal: space.m,
+                  borderRadius: 22,
+                  backgroundColor: 'rgba(11,11,15,0.06)',
+                  opacity: zapis ? 0.5 : 1,
+                },
+              ]}
+            >
+              <Image
+                source={IKONY.cofnij}
+                tintColor={color.text}
+                style={{ width: 16, height: 16 }}
+              />
+              <Text style={[text.caption, { color: color.text }]}>
+                {zapis ? S.STATUS_SAVING : S.ACTION_UNDO_SHORT}
+              </Text>
+            </Pressable>
+          </Glass>
+        ) : (
+          <Button
+            title={S.ACTION_COMPLETE_TODAY}
+            loading={zapis}
+            loadingTitle={S.STATUS_SAVING}
+            onPress={() => wyslij({ ...wpis, done: true })}
+          />
+        )}
+      </View>
+
       {komunikat && (
         <EntryToast
           komunikat={komunikat}
+          bottom={72 + 2 * space.m} // nad pływającym paskiem
           cele={wynik.cele}
           onRetry={wyslij}
           onUndo={(z) => {

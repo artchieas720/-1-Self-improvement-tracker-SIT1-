@@ -130,7 +130,7 @@ export default function StartScreen() {
         </View>
 
         {wynik.cele.length > 0 && (
-          <View style={{ flexDirection: 'row', justifyContent: 'center', gap: space.l }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
             <Akcja
               podpis={S.ACTION_COMPLETE_TODAY}
               opis={`${S.ACTION_COMPLETE_TODAY}: ${pierwszy?.name ?? ''}`}
@@ -286,7 +286,7 @@ export default function StartScreen() {
   );
 }
 
-/** Szybka akcja Startu (Figma 07): koło 54 px z podpisem; jedna kolumna to jeden cel dotyku. */
+/** Szybka akcja Startu (Figma 07): koło 56 px z podpisem; jedna kolumna to jeden cel dotyku. */
 function Akcja({
   podpis,
   opis = podpis,
@@ -304,9 +304,9 @@ function Akcja({
 }) {
   const { color, text, space } = useTheme();
   const kolo = {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     alignItems: 'center',
     justifyContent: 'center',
   } as const;
@@ -325,7 +325,7 @@ function Akcja({
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => ({
-        minWidth: 72,
+        width: 72, // równe kolumny: środkowa jest na środku, skrajne przy brzegach
         minHeight: 48,
         alignItems: 'center',
         gap: space.xs,
@@ -339,7 +339,7 @@ function Akcja({
           {obraz}
         </Glass>
       )}
-      <Text style={[text.caption, { color: color.textOnBg }]}>{podpis}</Text>
+      <Text style={[text.caption, { color: color.textOnBg, fontSize: 13 }]}>{podpis}</Text>
     </Pressable>
   );
 }

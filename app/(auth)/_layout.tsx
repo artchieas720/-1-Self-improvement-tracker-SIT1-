@@ -8,7 +8,7 @@ export const unstable_settings = { anchor: 'welcome' };
 
 export default function AuthLayout() {
   const { signedOut } = useSession();
-  // bez plam: błędy pól i linki stoją tu wprost na tle
+  // plamy rysują same ekrany login i register; tu tylko bazowe tło
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: TLO } }}>
       {/* F02 kryt. 4: po wylogowaniu wracamy na logowanie. <Redirect> z welcome ginął przy podmianie ekranów. */}
