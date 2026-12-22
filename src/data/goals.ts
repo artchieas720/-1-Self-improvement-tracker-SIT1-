@@ -48,12 +48,25 @@ async function odczytajPostep(userId: string, dzis: Doba): Promise<Postep> {
   return { cele, dniZWykonaniem: dni };
 }
 
-/** I02-F09. Duplikat znaczy, że wcześniejsza próba dotarła do bazy, więc to sukces. */
+/**
+ * I02-F09. Sukces to odesłany przez bazę wiersz, a nie sam kod 201: bez tego uszkodzona odpowiedź
+ * dawała fałszywe „Zaliczono”. Duplikat znaczy, że wcześniejsza próba dotarła do bazy, więc to sukces.
+ */
 export async function zapiszWykonanie(userId: string, goalId: string, day: Doba) {
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('entries')
-    .insert({ goal_id: goalId, user_id: userId, day, type: 'done' });
-  if (error && error.code !== DUPLIKAT) throw error;
+    .insert({ goal_id: goalId, user_id: userId, day, type: 'done' })
+    .select('id, goal_id, day, type, created_at')
+    .single();
+  if (error?.code === DUPLIKAT) return;
+  if (error) throw error;
+  const zapisany =
+    data?.id &&
+    data.created_at &&
+    data.goal_id === goalId &&
+    data.day === day &&
+    data.type === 'done';
+  if (!zapisany) throw new Error('Odpowiedź serwera bez zapisanego wpisu');
 }
 
 /** I02-F10. */
