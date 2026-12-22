@@ -6,6 +6,7 @@ Projekt zespołu Gr52 (PJATK Gdańsk, semestr 5 SN): **BYT** – działająca ap
 
 - Prototyp: Figma „1% – SIT1% ekrany aplikacji” – https://www.figma.com/design/aOzk9PWbPqPTUmevzTJpTs
 - Wymagania: SWS v2.1 (identyfikatory F01–F20, NF01–NF13, I01–I04); w razie sprzeczności SWS ma pierwszeństwo przed README
+- Wersja: `1.0.0` w `package.json` i `app.json`, w przygotowaniu. Tagu i APK jeszcze nie ma, aktualny kod jest w gałęzi `dev`
 
 ---
 
@@ -26,7 +27,7 @@ Projekt zespołu Gr52 (PJATK Gdańsk, semestr 5 SN): **BYT** – działająca ap
 
 ## Uruchomienie
 
-Wymagania: Node.js LTS, npm, Expo Go na telefonie albo emulator Androida, Supabase CLI.
+Wymagania: Node.js 22.13+, 24.3+ albo 26+, npm, Expo Go na telefonie albo emulator Androida, Supabase CLI.
 
 ```bash
 git clone <adres-repozytorium>
@@ -48,6 +49,8 @@ EXPO_PUBLIC_SUPABASE_ANON_KEY=<anon key>
 Klucz serwisowy Supabase jest tylko w sekretach Edge Function, nigdy w aplikacji.
 
 Ustawienia projektów `sit1-dev` i `sit1-prod` w panelu Supabase (raz, przy zakładaniu): region UE, np. `eu-central-1` (ŚD04); Authentication → Email → **Confirm email = OFF** (K-06) i minimalna długość hasła 8 (F01). Lokalnie to samo ustawia `supabase/config.jsonc`.
+
+Projekt na planie Free zasypia po tygodniu bez ruchu (ryzyko R05). Gdy aplikacja pokazuje „Nie udało się pobrać celów” mimo działającego Internetu, otwórz projekt w panelu Supabase. Jeśli jest wstrzymany, wybierz **Restore project** i poczekaj, aż będzie aktywny. Sprawdź to dzień przed pilotażem i przed demo.
 
 | Polecenie | Co robi |
 |---|---|
@@ -111,7 +114,7 @@ app/
   goal/new.tsx             10 Nowy cel
   goal/[id]/index.tsx      09 Szczegóły celu
   goal/[id]/edit.tsx       10c Edycja celu
-  history.tsx              13 Historia: kalendarz ✓ / ✕ (C8, jeszcze nie ma)
+  history.tsx              13 Historia: kalendarz ✓ / ✕ (F17)
   help.tsx                 16 Jak liczymy postęp
 src/
   domain/                  czyste funkcje TS, zero importów RN i Supabase
@@ -215,6 +218,22 @@ Konto Ola, `ola@przyklad.test`, od 14.10.2026. Cele: **ES** Nauka hiszpańskiego
 | C | 29.10, po 3 dobach bez zaliczeń | ogólny 100,8, ES 105,0, Kolory 35% (minimum 22%) |
 
 Te liczby są gotowymi przypadkami testowymi dla `src/domain`.
+
+`npm run seed` tworzy tylko stan A. Pozostałe stany (baza `sit1-dev` jest wspólna, więc uprzedź zespół):
+
+- **0:** załóż nowe konto w aplikacji.
+- **A0:** uruchom seed, a potem cofnij w aplikacji dzisiejsze zaliczenia hiszpańskiego i czytania.
+- **C:** w kopii `supabase/demo-ola.sql` zmień `DATE '2026-10-25'` na `DATE '2026-10-29'`, dopisz `25` do wykonań Treningu i Medytacji i uruchom kopię przez `npx supabase db query --remote --file <kopia>`. Trzy pominięte doby aplikacja dopisze sama przy uruchomieniu.
+
+---
+
+## Znane ograniczenia (stan z 22.12.2026)
+
+- Nie ma resetu hasła (F03, planowany na v1.1).
+- Nie ma paczki iOS (K-08): na iPhonie aplikacja działa przez Expo Go, a liquid glass widać od iOS 26.
+- Historia i słupki dni czytają najwyżej 1000 wpisów naraz, czyli ok. 30 celów na miesiąc.
+- Zapisy wymagają Internetu: nie ma kolejki offline (WO05), zostaje „Spróbuj ponownie”.
+- Prób na telefonie jeszcze nie było: S1–S5, przypomnienia po restarcie, usunięcie konta na dwóch kontach i NF07.
 
 ---
 
