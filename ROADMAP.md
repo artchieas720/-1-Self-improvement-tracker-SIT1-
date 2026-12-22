@@ -56,7 +56,7 @@ Stan 15.12: S1, S2, S5 i stan C po 3 dobach przerwy przechodzą w symulatorze iO
 - ☑ Szczegóły celu (09) i Cele (11) z menu (Artur) – PB08 · menu w dymku przy karcie celu; dotknięcie celu na Starcie otwiera szczegóły
 - ◐ NotificationService: planowanie, zmiana, anulowanie, ponawianie 1/2/4 s, brak zgody (10c), uzgadnianie przy starcie (Artur) – PB16, PB17, PB19 · kod i testy na atrapie w `dev`; brakuje próby na APK, także po restarcie telefonu
 - ◐ Usunięcie konta: Edge Function `delete-account`, dialog w Profilu (15) (Krzysztof) – PB23 · funkcja jest na SIT1-Dev (PR #3); brakuje testu na dwóch kontach
-- ☑ Pomoc „Jak liczymy postęp” (16) (Filip) – PB20 · nazwa z SWS; w Figmie (16) dalej stara nazwa i stary opis Kolorów
+- ☑ Pomoc „Jak liczymy postęp” (16) (Filip) – PB20 · nazwa z SWS; w Figmie (16) poprawiona 22.12
 - ◐ Test wydajności 100 celów / 10 000 wpisów ≤ 2 s (Krzysztof) – PB26 · `npm run seed:perf` i [docs/TEST_WYDAJNOSCI.md](docs/TEST_WYDAJNOSCI.md); tabela wyników jeszcze pusta, pomiar na telefonie do zrobienia
 - ◐ APK z EAS (preview), instrukcja w README (Artur) – PB27 · `eas.json` i README gotowe; w `app.json` nie ma jeszcze `projectId` z `eas init`, więc build przed nami
 - ☑ Jeśli starczy czasu: wykres (F15) i Historia z kalendarzem (13, F17) – PB21, PB22 · zrobione razem z wyglądem z Figmy (niżej)
@@ -81,8 +81,8 @@ Demo robimy na iPhonie (iOS 26), więc tam jest prawdziwe liquid glass (`expo-gl
 Porównanie z Figmą 21.12 (ekrany z `dev` uruchomione w przeglądarce obok ramek z Figmy; szkło na iOS sprawdzone tylko w kodzie):
 
 - ☐ Szkło w miejscach, które w Figmie są podpisane „(liquid glass)”, a w aplikacji go nie mają nawet na iOS 26: arkusze 07a, 08 i 09a (`Sheet.tsx`) i menu celu 11 (`goals.tsx`) są pełną bielą, a formularz celu 10 (`GoalForm.tsx`) stoi na zwykłym tle ekranu
-- ☐ Elementy z Figmy, których nie ma w aplikacji ani na liście pominiętych: karta „Witaj po przerwie” (07d), przycisk powrotu do bieżącego miesiąca w pustym okresie (12a), propozycje celów na nowym koncie (06), konfetti (08) – dorobić albo usunąć z Figmy
-- ☐ Liczby i teksty do poprawy w Figmie: 07d powinno mieć 104,9 pkt i spadek o 8,8 pkt (jest 111,4 i 2,3); 08 „+4,4 pkt” zamiast „+1,0%”; 12a „14 października” zamiast „1 października”; 16 nazwa i reguła Kolorów (+5 p.p. raz na dobę)
+- ☐ Elementy z Figmy, których nie ma w aplikacji ani na liście pominiętych: karta „Witaj po przerwie” (07d), przycisk powrotu do bieżącego miesiąca w pustym okresie (12a), konfetti (08) – dorobić albo usunąć z Figmy; propozycje celów (06) usunięte z Figmy 22.12
+- ☑ Liczby i teksty w Figmie, poprawione 22.12: 07d ma 100,8 pkt, spadek o 12,9 pkt i Kolory 35% (stan C, trzy doby przerwy; wcześniejszy wpis z 104,9 pkt był błędny); 08 „+4,4 pkt”; 12a „14 października”; 16 nazwa i reguła Kolorów. Doszły ✓ i ✕ w kalendarzu, stany zapisywania i brakujące połączenia, zniknęły elementy spoza SWS (A09)
 
 ## Pilotaż i odbiór (9–17.01)
 
