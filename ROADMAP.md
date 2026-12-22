@@ -81,7 +81,7 @@ Demo robimy na iPhonie (iOS 26), więc tam jest prawdziwe liquid glass (`expo-gl
 Porównanie z Figmą 21.12 (ekrany z `dev` uruchomione w przeglądarce obok ramek z Figmy; szkło na iOS sprawdzone tylko w kodzie):
 
 - ☐ Szkło w miejscach, które w Figmie są podpisane „(liquid glass)”, a w aplikacji go nie mają nawet na iOS 26: arkusze 07a, 08 i 09a (`Sheet.tsx`) i menu celu 11 (`goals.tsx`) są pełną bielą, a formularz celu 10 (`GoalForm.tsx`) stoi na zwykłym tle ekranu
-- ☐ Elementy z Figmy, których nie ma w aplikacji ani na liście pominiętych: karta „Witaj po przerwie” (07d), przycisk powrotu do bieżącego miesiąca w pustym okresie (12a), konfetti (08) – dorobić albo usunąć z Figmy; propozycje celów (06) usunięte z Figmy 22.12
+- ☑ Elementy z Figmy, których nie ma w aplikacji: karta „Witaj po przerwie” (07d), konfetti (08) i propozycje celów (06) usunięte z Figmy 22.12, nie robimy ich. Przycisk „Pokaż październik 2026” w pustym okresie (12a) zostaje w prototypie; w aplikacji wraca się strzałką
 - ☑ Liczby i teksty w Figmie, poprawione 22.12: 07d ma 100,8 pkt, spadek o 12,9 pkt i Kolory 35% (stan C, trzy doby przerwy; wcześniejszy wpis z 104,9 pkt był błędny); 08 „+4,4 pkt”; 12a „14 października”; 16 nazwa i reguła Kolorów. Doszły ✓ i ✕ w kalendarzu, stany zapisywania i brakujące połączenia, zniknęły elementy spoza SWS (A09)
 
 ## Pilotaż i odbiór (9–17.01)
