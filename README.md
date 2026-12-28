@@ -2,11 +2,12 @@
 
 Aplikacja mobilna (Android i iOS) do codziennych celów. Każde zaliczenie podnosi wynik o 1%, każde pominięcie obniża go o 1%, a przerwa nigdy nie zeruje postępu.
 
-Projekt zespołu Gr52 (PJATK Gdańsk, semestr 5 SN): **BYT** – działająca aplikacja (KP v1, DZW v2.1, SWS v2.1, WPP v2.1, R05 v2) oraz **ICK** – prototyp w Figmie.
+Projekt zespołu Gr52 (PJATK Gdańsk, semestr 5 SN): **BYT** – działająca aplikacja (KP v1, DZW v2.2, SWS v2.2, WPP v2.2, R05 v2.2) oraz **ICK** – prototyp w Figmie.
 
+- Repozytorium: https://github.com/artchieas720/-1-Self-improvement-tracker-SIT1-
 - Prototyp: Figma „1% – SIT1% ekrany aplikacji” – https://www.figma.com/design/aOzk9PWbPqPTUmevzTJpTs
-- Wymagania: SWS v2.1 (identyfikatory F01–F20, NF01–NF13, I01–I04); w razie sprzeczności SWS ma pierwszeństwo przed README
-- Wersja: `1.0.0` w `package.json` i `app.json`, w przygotowaniu. Tagu i APK jeszcze nie ma, aktualny kod jest w gałęzi `dev`
+- Wymagania: SWS v2.2 (identyfikatory F01–F20, NF01–NF13, I01–I04); w razie sprzeczności SWS ma pierwszeństwo przed README
+- Wersja: `1.0.0` w `package.json` i `app.json`, kod jest w gałęzi `main`, zmiany opisuje [CHANGELOG.md](CHANGELOG.md). Tagu jeszcze nie ma, a pakietu APK nie udało się zbudować w terminie: na telefonie aplikacja działa w Expo Go
 
 ---
 
@@ -21,7 +22,7 @@ Projekt zespołu Gr52 (PJATK Gdańsk, semestr 5 SN): **BYT** – działająca ap
 | Powiadomienia | `expo-notifications` przez adapter `NotificationService`, mapa `goalId → notificationId` w AsyncStorage |
 | Testy | Jest (`src/domain` ≥ 80% linii), Edge Function w `deno test` |
 | Jakość | ESLint, Prettier, `tsc --noEmit`, GitHub Actions |
-| Build | EAS Build → APK (Android); iOS w Expo Go / symulatorze (K-08) |
+| Uruchamianie | Expo Go na telefonie, symulator iOS, emulator Androida; EAS Build → APK jest skonfigurowany, ale pakiet nie powstał |
 
 ---
 
@@ -30,7 +31,7 @@ Projekt zespołu Gr52 (PJATK Gdańsk, semestr 5 SN): **BYT** – działająca ap
 Wymagania: Node.js 22.13+, 24.3+ albo 26+, npm, Expo Go na telefonie albo emulator Androida, Supabase CLI.
 
 ```bash
-git clone <adres-repozytorium>
+git clone https://github.com/artchieas720/-1-Self-improvement-tracker-SIT1-.git sit1
 cd sit1
 npm install
 cp .env.example .env        # uzupełnij klucze Supabase (sit1-dev)
@@ -48,7 +49,7 @@ EXPO_PUBLIC_SUPABASE_ANON_KEY=<anon key>
 
 Klucz serwisowy Supabase jest tylko w sekretach Edge Function, nigdy w aplikacji.
 
-Ustawienia projektów `sit1-dev` i `sit1-prod` w panelu Supabase (raz, przy zakładaniu): region UE, np. `eu-central-1` (ŚD04); Authentication → Email → **Confirm email = OFF** (K-06) i minimalna długość hasła 8 (F01). Lokalnie to samo ustawia `supabase/config.jsonc`.
+Zespół używa jednego projektu, `sit1-dev`: do pracy, testów, pilotażu i demo. Ustawienia w panelu Supabase (raz, przy zakładaniu): region UE, u nas `eu-north-1` (ŚD04); Authentication → Email → **Confirm email = OFF** (K-06) i minimalna długość hasła 8 (F01). Lokalnie to samo ustawia `supabase/config.jsonc`.
 
 Projekt na planie Free zasypia po tygodniu bez ruchu (ryzyko R05). Gdy aplikacja pokazuje „Nie udało się pobrać celów” mimo działającego Internetu, otwórz projekt w panelu Supabase. Jeśli jest wstrzymany, wybierz **Restore project** i poczekaj, aż będzie aktywny. Sprawdź to dzień przed pilotażem i przed demo.
 
@@ -66,6 +67,8 @@ Projekt na planie Free zasypia po tygodniu bez ruchu (ryzyko R05). Gdy aplikacja
 
 ## APK (Android)
 
+Stan z 28.12.2026: pakietu nie udało się zbudować w terminie, więc linku do instalacji nie ma. Instrukcja zostaje na później; do tego czasu aplikację uruchamia się w Expo Go (rozdział „Uruchomienie”).
+
 ### Instalacja – dla testera
 
 1. Na telefonie z Androidem otwórz link do aplikacji, który dostaniesz od zespołu (strona expo.dev z przyciskiem **Install**). Możesz też zeskanować aparatem kod QR z tej strony.
@@ -78,7 +81,7 @@ Odinstalowanie: przytrzymaj ikonę i wybierz **Odinstaluj**. Konto razem z danym
 
 ### Budowanie – dla zespołu
 
-Potrzebne jest konto Expo (expo.dev); buduje Artur (SPRINT_C, C7). Adres Supabase i klucz publiczny idą do zmiennych EAS, bo plik `.env` nie trafia ani do repozytorium, ani do buildu.
+Potrzebne jest konto Expo (expo.dev); buduje Artur (ROADMAP, PB27). Adres Supabase i klucz publiczny idą do zmiennych EAS, bo plik `.env` nie trafia ani do repozytorium, ani do buildu.
 
 ```bash
 npx eas-cli@latest login
@@ -93,7 +96,7 @@ npx eas-cli@latest build -p android --profile preview
 - Do zmiennych `EXPO_PUBLIC_*` wpisujesz tylko adres projektu i klucz publiczny. Wszystko z tym przedrostkiem da się odczytać ze zbudowanej aplikacji, więc klucz `service_role` / `secret` nigdy tam nie trafia.
 - Starsze wersje EAS CLI mają `env:create` zamiast `env:set`, z tymi samymi opcjami.
 - Identyfikator aplikacji to `pl.pjatk.gr52.sit1` (`android.package` w `app.json`). Jeśli chcecie inny, zmieńcie go przed pierwszym buildem: później zmiana oznacza nową aplikację na telefonach.
-- APK łączy się z projektem, którego adres wpiszesz w zmiennych, czyli na razie z SIT1-Dev. Projekt `sit1-prod` trzeba założyć przed pilotażem (SPRINT_C, „Do ustalenia”).
+- APK łączy się z projektem, którego adres wpiszesz w zmiennych, czyli z `sit1-dev`.
 - Po buildzie: scenariusze S1–S5 na telefonie z Androidem i na emulatorze, przypomnienie także po restarcie telefonu, oraz test szybkości z [docs/TEST_WYDAJNOSCI.md](docs/TEST_WYDAJNOSCI.md).
 
 ---
@@ -134,7 +137,7 @@ Ekrany 05 (zgoda) i 14 (powiadomienie) obsługuje system. Ekran 17 to tylko symu
 
 ## Reguły domeny
 
-Kod musi się zgadzać z SWS v2.1 i kartami ICK co do znaku.
+Kod musi się zgadzać z SWS v2.2 i kartami ICK co do znaku.
 
 ### Doba i wpisy
 - Doba według **strefy czasowej telefonu**, od 00:00 do 23:59.
@@ -175,7 +178,7 @@ Face ID, pole „Imię”, kolor celu, częstotliwości inne niż codzienna, wys
 
 ## Model danych
 
-Pełny schemat: `BYT_Gr52_SIT1_diagramy_v2.1.zip` → `ERD_SIT1_v2.sql`.
+Pełny schemat: `BYT_Gr52_SIT1_diagramy_v2.2.zip` → `ERD_SIT1_v2.2.sql` (stan po wszystkich migracjach).
 
 ```sql
 public.goals   (id uuid PK, user_id uuid FK → auth.users ON DELETE CASCADE,
@@ -227,13 +230,13 @@ Te liczby są gotowymi przypadkami testowymi dla `src/domain`.
 
 ---
 
-## Znane ograniczenia (stan z 22.12.2026)
+## Znane ograniczenia (stan z 28.12.2026)
 
 - Nie ma resetu hasła (F03, planowany na v1.1).
-- Nie ma paczki iOS (K-08): na iPhonie aplikacja działa przez Expo Go, a liquid glass widać od iOS 26.
-- Historia i słupki dni czytają najwyżej 1000 wpisów naraz, czyli ok. 30 celów na miesiąc.
+- Nie ma pakietu APK (nie udało się go zbudować w terminie) ani paczki iOS (K-08): na obu systemach aplikacja działa przez Expo Go. Liquid glass widać od iOS 26.
+- Historia i słupki dni czytają najwyżej 1000 wpisów naraz, czyli ok. 30 celów na miesiąc. To odstępstwo od NF07, opisane w SWS v2.2. Lista celów, wskaźniki i liczby okresu liczy baza, więc ich to nie dotyczy.
 - Zapisy wymagają Internetu: nie ma kolejki offline (WO05), zostaje „Spróbuj ponownie”.
-- Prób na telefonie jeszcze nie było: S1–S5, przypomnienia po restarcie, usunięcie konta na dwóch kontach i NF07.
+- Próby na telefonie są zaliczone, a pilotaż przeszło 5 osób bez problemów (28.12.2026). Wyniki są w kartach BYT 07 i 08.
 
 ---
 
@@ -242,9 +245,11 @@ Te liczby są gotowymi przypadkami testowymi dla `src/domain`.
 - `main` zawsze działa; gałęzie `feature/<nazwa>` od `dev` i PR do `dev`, a po sprincie PR z `dev` do `main`; PR z jedną recenzją (zastępca obszaru, WPP tab. 15).
 - Conventional Commits, tagi SemVer, `CHANGELOG.md`.
 - Przed PR: `npm run lint && npm run typecheck && npm test`.
-- Etykiety tylko ze `strings.pl.ts`, kolory i rozmiary tylko z `ThemeContext` (system wizualny v2 z ICK zajęcia 5).
+- Etykiety tylko ze `strings.pl.ts`, kolory i rozmiary tylko z `ThemeContext` (system wizualny v2 z ICK zajęcia 5 i 7).
 
-## Zespół (obszary w kodzie, WPP v2.1)
+## Zespół (obszary, WPP v2.2)
+
+Każdy pracował nad wszystkimi częściami projektu. Tabela pokazuje, kto prowadzi dany obszar i kto go zastępuje.
 
 | Osoba | Obszar | Zastępstwo |
 |---|---|---|

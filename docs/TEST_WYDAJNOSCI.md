@@ -20,7 +20,8 @@ Wynik zapisujemy w tabeli na dole i w PR-ze.
    wpisów, więc cele da się też zaliczać. Wyzwalacz `entries_check_day` jest wyłączony tylko na czas
    tej jednej transakcji, tak jak w `supabase/demo-ola.sql`.
 3. Zainstaluj APK (README, „Instalacja APK”). Pomiary rób na APK, nie w Expo Go: tryb
-   deweloperski jest wolniejszy.
+   deweloperski jest wolniejszy. Gdy APK nie ma (stan z 28.12.2026), uruchom
+   `npx expo start --no-dev --minify` i dopisz przy wyniku, że pomiar był w Expo Go.
 4. Telefon na Wi-Fi, reszta aplikacji zamknięta.
 
 ## 2. Co mierzymy

@@ -1,8 +1,8 @@
 # Roadmapa „1%” (SIT1%)
 
-Stan na 21.12.2026: Sprinty A, B i C oraz wygląd z Figmy są w `dev` (PR #1–#4, CI zielone); `main` stoi na Sprincie A. Sprint 1 nie dał przyrostu kodu (M1 z 06.12 niespełniony – karta BYT 05), więc terminy z WPP v2.1 przesuwamy tak, żeby zdążyć na odbiór BYT 17.01.2027. Oddanie ICK (Figma, 2 linki, PDF do 10 plansz) jest 15.01.2027 do 23:59.
+Stan na 28.12.2026: Sprinty A, B i C, wygląd z Figmy i poprawka T07 04 są w `main` (PR #1–#7, CI zielone, 158 testów). Próby na telefonie są zaliczone, pilotaż przeszło 5 osób bez problemów, a ścieżki S1–S5 w Figmie działają. Pakietu APK nie udało się zbudować w terminie, więc aplikacja działa w Expo Go. Sprint 1 nie dał przyrostu kodu (M1 z 06.12 niespełniony – karta BYT 05), więc terminy z WPP v2.2 przesuwamy tak, żeby zdążyć na odbiór BYT 17.01.2027. Oddanie ICK (Figma, 2 linki, PDF do 10 plansz) jest 15.01.2027 do 23:59.
 
-Zakres v1.0 to wymagania **M** z SWS v2.1. Wymagania S (F15 wykres, F17 kalendarz) robimy, jeśli starczy czasu; C (F03 reset hasła) dopiero na końcu.
+Zakres v1.0 to wymagania **M** z SWS v2.2. Wymagania S (F15 wykres, F17 kalendarz) robimy, jeśli starczy czasu; C (F03 reset hasła) dopiero na końcu.
 
 Legenda: ☐ do zrobienia · ◐ w toku · ☑ gotowe
 
@@ -10,32 +10,32 @@ Legenda: ☐ do zrobienia · ◐ w toku · ☑ gotowe
 
 ## Kamienie milowe
 
-| Kamień | Termin | Co musi działać | Tor | Stan 21.12 |
+| Kamień | Termin | Co musi działać | Tor | Stan 28.12 |
 |---|---|---|---|---|
-| ICK – Hi-Fi do audytu | 20.12.2026 | połączenia Prototype S1–S5, poprawki A01–A09, przejścia audytu | ICK | ◐ po terminie: połączenia S1–S5 są w pliku, z audytu zostały co najmniej A03, A04 i A06–A09 |
-| **M1** Fundament | 20.12.2026 | repozytorium, CI, `sit1-dev`/`sit1-prod`, schemat z RLS, rejestracja i logowanie na Androidzie | BYT | ◐ po terminie: brakuje `sit1-prod`, ochrony `main` i logowania na Androidzie |
-| **M2** Rdzeń | 03.01.2027 | S1 (cel), S2 (Zalicz), S5 (cofnij), pominięcia, wskaźniki i Kolory z testami domeny | BYT | ◐ kod w `dev`; brakuje przejścia na telefonie |
-| Zjazd 7 ICK | 2–3.01.2027 | dostępność i komplet klikalnych ścieżek | ICK | ☐ |
-| **M3** Komplet M + zamrożenie | 08.01.2027 | S3 (statystyki), S4 (przypomnienia), usunięcie konta F04, APK preview | BYT | ◐ kod w `dev`; brakuje APK i prób na telefonie |
-| Pilotaż i testy | 09–13.01.2027 | 5 uczestników: aplikacja (BYT) i te same S1–S5 w Figmie (ICK) w jednej sesji; TF01–TF13 | oba | ☐ |
+| ICK – Hi-Fi do audytu | 20.12.2026 | połączenia Prototype S1–S5, poprawki A01–A09, przejścia audytu | ICK | ☑ po terminie: połączenia S1–S5 działają w Present, problemy A01–A09 zamknięte |
+| **M1** Fundament | 20.12.2026 | repozytorium, CI, `sit1-dev`, schemat z RLS, rejestracja i logowanie na Androidzie | BYT | ☑ po terminie: brakuje tylko ochrony `main`; pracujemy na jednym projekcie `sit1-dev` |
+| **M2** Rdzeń | 03.01.2027 | S1 (cel), S2 (Zalicz), S5 (cofnij), pominięcia, wskaźniki i Kolory z testami domeny | BYT | ☑ sprawdzone na telefonie |
+| Zjazd 7 ICK | 2–3.01.2027 | dostępność i komplet klikalnych ścieżek | ICK | ◐ ścieżki S1–S5 działają; brakuje zrzutów konkurencji i pomiaru kontrastu |
+| **M3** Komplet M + zamrożenie | 08.01.2027 | S3 (statystyki), S4 (przypomnienia), usunięcie konta F04, APK preview | BYT | ◐ sprawdzone na telefonie; pakietu APK nie udało się zbudować w terminie |
+| Pilotaż i testy | 09–13.01.2027 | 5 uczestników: aplikacja (BYT) i te same S1–S5 w Figmie (ICK) w jednej sesji; TF01–TF13 | oba | ◐ aplikacja: 5 osób bez problemów, TF01–TF13 zaliczone; test Figmy (UT1) 10.01 |
 | Poprawki po teście | 13–14.01.2027 | co najmniej jedna poprawka w Figmie (ICK) i błędy krytyczne w aplikacji | oba | ☐ |
 | Oddanie ICK | 15.01.2027, 23:59 | link do pliku, link /proto/, PDF do 10 plansz | ICK | ☐ |
-| **Odbiór BYT** | 17.01.2027 | APK, README, protokoły testów, demonstracja 3 scenariuszy | BYT | ☐ |
+| **Odbiór BYT** | 17.01.2027 | README, protokoły testów (bez APK), demonstracja 3 scenariuszy | BYT | ☐ |
 
 ---
 
 ## Sprint A – fundament (14–20.12)
 
-- ◐ Repozytorium GitHub, ochrona `main`, GitHub Actions (`lint`, `typecheck`, `test`) (Krzysztof) – PB01 · CI gotowe (`.github/workflows/ci.yml`); `main` dalej bez ochrony (21.12), włącza ją właściciel repo
+- ◐ Repozytorium GitHub, ochrona `main`, GitHub Actions (`lint`, `typecheck`, `test`) (Krzysztof) – PB01 · CI gotowe (`.github/workflows/ci.yml`); `main` dalej bez ochrony (28.12), włącza ją właściciel repo
 - ☑ Projekt Expo SDK 52+, TypeScript strict, Expo Router z 4 zakładkami (Filip) – PB01 · Expo SDK 58
-- ◐ Supabase `sit1-dev` i `sit1-prod` w UE; migracje z `ERD_SIT1_v2.sql`, RLS, wyzwalacze, `get_goals_summary` (Krzysztof) – PB03 · `sit1-dev` działa (eu-north-1); `sit1-prod` jeszcze nie ma
+- ☑ Supabase `sit1-dev` w UE; migracje z `ERD_SIT1_v2.sql`, RLS, wyzwalacze, `get_goals_summary` (Krzysztof) – PB03 · `sit1-dev` działa (eu-north-1); osobnego `sit1-prod` nie robimy
 - ☑ `src/domain`: `wskaznikCelu`, `wskaznikOgolny(W, P)`, `nasycenie`, `brakujaceDoby`, `round1`, `delta` + testy na danych A0 / A / C z README (Oskar) – PB11, PB13
 - ☑ `strings.pl.ts` i ThemeContext z tokenami v2 (Filip) – PB14, PB20
-- ◐ Rejestracja z klauzulą RODO, logowanie, sesja w AsyncStorage, wylogowanie (Krzysztof, Artur) – PB04, PB05 · kod gotowy, sprawdzony w symulatorze iOS; czeka na test na Androidzie
+- ☑ Rejestracja z klauzulą RODO, logowanie, sesja w AsyncStorage, wylogowanie (Krzysztof, Artur) – PB04, PB05 · sprawdzone na telefonie
 
 **Gotowe, gdy:** logowanie działa na telefonie z Androidem, a `npm test` liczy 109,3 / 111,5 / 113,7 / 100,8 pkt i Kolory 39% / 44% / 35%.
 
-Stan 15.12: `npm test` liczy wszystkie wartości z README. Brakuje projektu `sit1-prod` i próby logowania na Androidzie. W stanie A+S5 CZ ma 104,0, nie 104,1 – README jest już poprawione, Figmę (ICK) trzeba jeszcze poprawić.
+Stan 15.12: `npm test` liczy wszystkie wartości z README. W stanie A+S5 CZ ma 104,0, nie 104,1 – README, Figma i karty ICK są poprawione.
 
 ## Sprint B – rdzeń (21.12–3.01)
 
@@ -48,25 +48,22 @@ Stan 15.12: `npm test` liczy wszystkie wartości z README. Brakuje projektu `sit
 
 **Gotowe, gdy:** S1, S2 i S5 przechodzą na telefonie, a liczby zgadzają się z tabelą danych testowych.
 
-Stan 15.12: S1, S2, S5 i stan C po 3 dobach przerwy przechodzą w symulatorze iOS na lokalnym serwerze z naszymi migracjami, z liczbami jak w README. Brakuje przejścia na telefonie z `sit1-dev`.
+Stan 15.12: S1, S2, S5 i stan C po 3 dobach przerwy przechodzą w symulatorze iOS na lokalnym serwerze z naszymi migracjami, z liczbami jak w README. Przejście na telefonie z `sit1-dev` zaliczone (28.12).
 
 ## Sprint C – komplet M (4–8.01)
 
-- ☑ Statystyki (12, 12a): tydzień / miesiąc / rok, liczniki z funkcji SQL (Filip) – PB18 · migracja `20261217000000_period_summary.sql` jest na SIT1-Dev (PR #3); liczby kontrolne z SPRINT_C.md zgadzają się w testach i na lokalnym PostgreSQL
+- ☑ Statystyki (12, 12a): tydzień / miesiąc / rok, liczniki z funkcji SQL (Filip) – PB18 · migracja `20261217000000_period_summary.sql` jest na SIT1-Dev (PR #3); liczby kontrolne zgadzają się w testach i na lokalnym PostgreSQL
 - ☑ Szczegóły celu (09) i Cele (11) z menu (Artur) – PB08 · menu w dymku przy karcie celu; dotknięcie celu na Starcie otwiera szczegóły
-- ◐ NotificationService: planowanie, zmiana, anulowanie, ponawianie 1/2/4 s, brak zgody (10c), uzgadnianie przy starcie (Artur) – PB16, PB17, PB19 · kod i testy na atrapie w `dev`; brakuje próby na APK, także po restarcie telefonu
-- ◐ Usunięcie konta: Edge Function `delete-account`, dialog w Profilu (15) (Krzysztof) – PB23 · funkcja jest na SIT1-Dev (PR #3); brakuje testu na dwóch kontach
+- ☑ NotificationService: planowanie, zmiana, anulowanie, ponawianie 1/2/4 s, brak zgody (10c), uzgadnianie przy starcie (Artur) – PB16, PB17, PB19 · kod, testy na atrapie i próby na telefonie
+- ☑ Usunięcie konta: Edge Function `delete-account`, dialog w Profilu (15) (Krzysztof) – PB23 · funkcja jest na SIT1-Dev (PR #3); TF13 zaliczony
 - ☑ Pomoc „Jak liczymy postęp” (16) (Filip) – PB20 · nazwa z SWS; w Figmie (16) poprawiona 22.12
-- ◐ Test wydajności 100 celów / 10 000 wpisów ≤ 2 s (Krzysztof) – PB26 · `npm run seed:perf` i [docs/TEST_WYDAJNOSCI.md](docs/TEST_WYDAJNOSCI.md); tabela wyników jeszcze pusta, pomiar na telefonie do zrobienia
-- ◐ APK z EAS (preview), instrukcja w README (Artur) – PB27 · `eas.json` i README gotowe; w `app.json` nie ma jeszcze `projectId` z `eas init`, więc build przed nami
+- ◐ Test wydajności 100 celów / 10 000 wpisów ≤ 2 s (Krzysztof) – PB26 · `npm run seed:perf` i [docs/TEST_WYDAJNOSCI.md](docs/TEST_WYDAJNOSCI.md); próba na telefonie zaliczona, wyniki pomiarów trzeba wpisać do tabeli
+- ☐ APK z EAS (preview), instrukcja w README (Artur) – PB27 · `eas.json` i README gotowe; pakietu nie udało się zbudować w terminie (odstępstwo w SWS v2.2, ŚD05)
 - ☑ Jeśli starczy czasu: wykres (F15) i Historia z kalendarzem (13, F17) – PB21, PB22 · zrobione razem z wyglądem z Figmy (niżej)
 
-**Gotowe, gdy:** wszystkie wymagania M działają w APK; zakres zamrożony.
+**Gotowe, gdy:** wszystkie wymagania M działają na telefonie; zakres zamrożony.
 
-Stan 21.12: Sprint C jest w `dev` (PR #3, 17.12). Lint, typy i 144 testy przechodzą. Według PR #3 migracje i funkcja `delete-account` są na SIT1-Dev. Do zamknięcia brakuje prób na telefonie:
-
-1. Artur: `eas init`, build APK według README, potem S1–S5 na Androidzie i emulatorze oraz przypomnienia po restarcie telefonu.
-2. Krzysztof: test usunięcia konta na dwóch kontach i 5 pomiarów szybkości.
+Stan 28.12: Sprint C jest w `main` (PR #7). Lint, typy i 158 testów przechodzą, migracje i funkcja `delete-account` są na SIT1-Dev, próby na telefonie są zaliczone. Nie powstał tylko pakiet APK.
 
 ## Wygląd jak w Figmie (po Sprincie C, przed zamrożeniem 8.01)
 
@@ -76,7 +73,7 @@ Demo robimy na iPhonie (iOS 26), więc tam jest prawdziwe liquid glass (`expo-gl
 - ☑ Pływający szklany pasek zakładek z ikonami i „+” (Filip) – PB14 · sprawdzone w symulatorze iOS 26
 - ☑ Cele (11) z menu z ikonami, Statystyki (12) ze słupkami dni, Profil (15), Szczegóły (09), Pomoc (16), formularz celu (10), logowanie i rejestracja (01–03) (Filip) – PB14 · sprawdzone w symulatorze iOS 26; na logowaniu i rejestracji dolne plamy są mniejsze niż w Figmie ze względu na kontrast linku
 - ☑ Wykres wskaźnika celu (F15) w Szczegółach i Historia z kalendarzem ✓ / ✕ (13, F17) – PB21, PB22 · sprawdzone w symulatorze; odczyt wpisów przez API ma limit 1000 wierszy (ok. 30 celów na miesiąc)
-- ☐ Próba na iPhonie z iOS 26 i na telefonie z Androidem (Filip, Artur)
+- ☑ Próba na telefonie (Filip, Artur)
 
 Porównanie z Figmą 21.12 (ekrany z `dev` uruchomione w przeglądarce obok ramek z Figmy; szkło na iOS sprawdzone tylko w kodzie):
 
@@ -86,8 +83,8 @@ Porównanie z Figmą 21.12 (ekrany z `dev` uruchomione w przeglądarce obok rame
 
 ## Pilotaż i odbiór (9–17.01)
 
-- ☐ Pilotaż z 5 osobami spoza zespołu; ta sama sesja służy jako test Figmy dla ICK (Oskar) – PB25, PB29
-- ☐ TF01–TF13 i T05-01…T05-08 z rzeczywistymi wynikami (Artur) – PB24
+- ☑ Pilotaż z 5 osobami, bez problemów (Oskar); test Figmy dla ICK (UT1) zostaje na 10.01 – PB25, PB29
+- ☑ TF01–TF13 i T05 na telefonie (Artur), bez T05-05 (v1.1); T05-08 niżej – PB24
 - ☐ `supabase db dump` i próba odtworzenia T05-08 (Krzysztof)
 - ☐ Poprawki po teście, PDF ICK do 10 plansz, demo BYT (cały zespół)
 
