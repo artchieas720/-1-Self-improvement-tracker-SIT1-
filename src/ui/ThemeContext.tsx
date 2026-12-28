@@ -1,17 +1,20 @@
-import { createContext, type ReactNode, useContext } from 'react';
+import { createContext, type ReactNode, useContext, useMemo } from 'react';
+
+import { gradientPlam, TLO } from './tlo';
 
 // System wizualny v2 (ICK zajęcia 5, karta 7, 13.12.2026). Kontrasty zmierzone w karcie.
-// shortcut: tło stałe dla S0; tryby S0/S50/S100 i gradient zależny od Kolorów dochodzą w Sprincie B (PB14).
+// textSecondary, error, success i link tylko na surface albo na tle S0 (ekrany auth): na plamach koloru
+// mają poniżej 4,5:1. Tekst pomocniczy wprost na tle albo na szkle to textOnBg.
 export const theme = {
   color: {
     text: '#0B0B0F', // tekst/główny, 19,6:1 na #FFFFFF
     textSecondary: '#4A4A52', // tekst/pomocniczy, 8,8:1 na #FFFFFF
+    textOnBg: '#2E2E35', // tekst/treść z Figmy: podpisy na tle i na szkle
     primary: '#0B0B0F', // akcja/główna – czarna pigułka
     onPrimary: '#FFFFFF',
     primaryDisabled: '#D1D1D6',
     onPrimaryDisabled: '#8E8E93',
     surface: '#FFFFFF', // karty, arkusze, pola, pasek zakładek
-    background: '#EEEEF1', // tło strony w trybie S0
     error: '#C0263A',
     errorChipText: '#B42335',
     errorChipBg: '#FDECEE',
@@ -19,6 +22,12 @@ export const theme = {
     successChipBg: '#E3F4EA',
     link: '#2340C8', // link i obrys fokusu
     border: '#D1D1D6',
+    kolory: '#8459CF', // pasek „Kolory X%”
+    inicjalyBg: '#E6DFF2', // kółko ze skrótem celu, jedno dla wszystkich celów (WO05)
+    inicjaly: '#402C63',
+    odznaka: '#0A7D52',
+    wykres: '#3B5BFF', // słupki dni w Statystykach (Figma), bez tekstu
+    wykresBg: '#E4E9FF', // chip „x z y”, tekst color.link (≥ 4,5:1)
   },
   // Pięć rozmiarów, sześć stylów (display, H1, H2, body, label, caption).
   text: {
@@ -40,12 +49,21 @@ export const theme = {
   },
 } as const;
 
-export type Theme = typeof theme;
+/** Style tła strony dla danego poziomu Kolorów – do sceneStyle / contentStyle nawigatora. */
+function zTlem(kolory: number) {
+  return {
+    ...theme,
+    tlo: { backgroundColor: TLO, backgroundImage: gradientPlam(kolory) },
+  };
+}
 
-const ThemeContext = createContext<Theme>(theme);
+export type Theme = ReturnType<typeof zTlem>;
 
-export function ThemeProvider({ children }: { children: ReactNode }) {
-  return <ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>;
+const ThemeContext = createContext<Theme>(zTlem(0));
+
+export function ThemeProvider({ kolory, children }: { kolory: number; children: ReactNode }) {
+  const value = useMemo(() => zTlem(kolory), [kolory]);
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
 export const useTheme = () => useContext(ThemeContext);

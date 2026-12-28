@@ -6,6 +6,7 @@ Projekt zespołu Gr52 (PJATK Gdańsk, semestr 5 SN): **BYT** – działająca ap
 
 - Prototyp: Figma „1% – SIT1% ekrany aplikacji” – https://www.figma.com/design/aOzk9PWbPqPTUmevzTJpTs
 - Wymagania: SWS v2.1 (identyfikatory F01–F20, NF01–NF13, I01–I04); w razie sprzeczności SWS ma pierwszeństwo przed README
+- Wersja: `1.0.0` w `package.json` i `app.json`, w przygotowaniu. Tagu i APK jeszcze nie ma, aktualny kod jest w gałęzi `dev`
 
 ---
 
@@ -18,7 +19,7 @@ Projekt zespołu Gr52 (PJATK Gdańsk, semestr 5 SN): **BYT** – działająca ap
 | Backend | Supabase (region UE): Auth e-mail + hasło, PostgreSQL z RLS, Edge Function `delete-account` |
 | Dane | `@supabase/supabase-js`, TanStack Query (optymistyczne mutacje, limit 10 s) |
 | Powiadomienia | `expo-notifications` przez adapter `NotificationService`, mapa `goalId → notificationId` w AsyncStorage |
-| Testy | Jest + React Native Testing Library (`src/domain` ≥ 80% linii) |
+| Testy | Jest (`src/domain` ≥ 80% linii), Edge Function w `deno test` |
 | Jakość | ESLint, Prettier, `tsc --noEmit`, GitHub Actions |
 | Build | EAS Build → APK (Android); iOS w Expo Go / symulatorze (K-08) |
 
@@ -26,7 +27,7 @@ Projekt zespołu Gr52 (PJATK Gdańsk, semestr 5 SN): **BYT** – działająca ap
 
 ## Uruchomienie
 
-Wymagania: Node.js LTS, npm, Expo Go na telefonie albo emulator Androida, Supabase CLI.
+Wymagania: Node.js 22.13+, 24.3+ albo 26+, npm, Expo Go na telefonie albo emulator Androida, Supabase CLI.
 
 ```bash
 git clone <adres-repozytorium>
@@ -34,7 +35,7 @@ cd sit1
 npm install
 cp .env.example .env        # uzupełnij klucze Supabase (sit1-dev)
 npx supabase link --project-ref <ref sit1-dev>   # raz, potrzebne hasło bazy
-npx supabase db push        # migracje z supabase/migrations
+npx supabase db push --remote   # migracje z supabase/migrations na sit1-dev
 npx expo start              # zeskanuj kod QR w Expo Go
 ```
 
@@ -49,13 +50,51 @@ Klucz serwisowy Supabase jest tylko w sekretach Edge Function, nigdy w aplikacji
 
 Ustawienia projektów `sit1-dev` i `sit1-prod` w panelu Supabase (raz, przy zakładaniu): region UE, np. `eu-central-1` (ŚD04); Authentication → Email → **Confirm email = OFF** (K-06) i minimalna długość hasła 8 (F01). Lokalnie to samo ustawia `supabase/config.jsonc`.
 
+Projekt na planie Free zasypia po tygodniu bez ruchu (ryzyko R05). Gdy aplikacja pokazuje „Nie udało się pobrać celów” mimo działającego Internetu, otwórz projekt w panelu Supabase. Jeśli jest wstrzymany, wybierz **Restore project** i poczekaj, aż będzie aktywny. Sprawdź to dzień przed pilotażem i przed demo.
+
 | Polecenie | Co robi |
 |---|---|
 | `npm run lint` | ESLint |
 | `npm run typecheck` | sprawdzenie typów |
 | `npm test` | testy jednostkowe (domena) |
-| `npm run seed` | konto demonstracyjne w stanie A (dane poniżej) na `sit1-dev` – *jeszcze nie ma (Sprint B)* |
-| `eas build -p android --profile preview` | APK do testów |
+| `npm run seed` | konto demonstracyjne w stanie A (dane poniżej) na `sit1-dev`; najpierw załóż w aplikacji konto `ola@przyklad.test`. Kasuje cele Oli i tworzy je od nowa, z datami liczonymi od dziś |
+| `npm run seed:perf` | konto `wydajnosc@przyklad.test` ze 100 celami i 10 000 wpisów do testu szybkości NF07 ([docs/TEST_WYDAJNOSCI.md](docs/TEST_WYDAJNOSCI.md)); najpierw załóż to konto w aplikacji |
+| `npx supabase functions deploy delete-account` | wgranie Edge Function usuwającej konto (F04) na `sit1-dev` |
+| `npx eas-cli@latest build -p android --profile preview` | APK do testów (opis niżej) |
+
+---
+
+## APK (Android)
+
+### Instalacja – dla testera
+
+1. Na telefonie z Androidem otwórz link do aplikacji, który dostaniesz od zespołu (strona expo.dev z przyciskiem **Install**). Możesz też zeskanować aparatem kod QR z tej strony.
+2. Dotknij **Install**, a potem otwórz pobrany plik `.apk`.
+3. Telefon zapyta, czy zezwolić przeglądarce na instalowanie aplikacji. Włącz **Zezwalaj z tego źródła**, wróć i dotknij **Zainstaluj**. Gdy pojawi się ostrzeżenie Play Protect, wybierz **Zainstaluj mimo to**: aplikacji nie ma w Sklepie Play.
+4. Otwórz aplikację **1%** i załóż konto: dowolny e-mail i hasło z co najmniej 8 znakami. E-maila nie trzeba potwierdzać.
+5. Przy pierwszym zapisie celu z godziną przypomnienia telefon zapyta o zgodę na powiadomienia. Bez zgody aplikacja działa, tylko przypomnienia nie przychodzą.
+
+Odinstalowanie: przytrzymaj ikonę i wybierz **Odinstaluj**. Konto razem z danymi usuwasz w aplikacji: Profil → Usuń konto.
+
+### Budowanie – dla zespołu
+
+Potrzebne jest konto Expo (expo.dev); buduje Artur (SPRINT_C, C7). Adres Supabase i klucz publiczny idą do zmiennych EAS, bo plik `.env` nie trafia ani do repozytorium, ani do buildu.
+
+```bash
+npx eas-cli@latest login
+npx eas-cli@latest init    # raz: łączy projekt z kontem Expo i dopisuje projectId do app.json – zacommituj tę zmianę
+npx eas-cli@latest env:set --environment preview --visibility plaintext --name EXPO_PUBLIC_SUPABASE_URL --value https://<projekt>.supabase.co
+npx eas-cli@latest env:set --environment preview --visibility plaintext --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value <klucz publiczny>
+npx eas-cli@latest build -p android --profile preview
+```
+
+- Profil `preview` w `eas.json`: plik APK, dystrybucja wewnętrzna, zmienne ze środowiska `preview` w EAS.
+- Po zakończeniu buildu EAS pokazuje link i kod QR. Ten link dostają testerzy (punkt 1 wyżej).
+- Do zmiennych `EXPO_PUBLIC_*` wpisujesz tylko adres projektu i klucz publiczny. Wszystko z tym przedrostkiem da się odczytać ze zbudowanej aplikacji, więc klucz `service_role` / `secret` nigdy tam nie trafia.
+- Starsze wersje EAS CLI mają `env:create` zamiast `env:set`, z tymi samymi opcjami.
+- Identyfikator aplikacji to `pl.pjatk.gr52.sit1` (`android.package` w `app.json`). Jeśli chcecie inny, zmieńcie go przed pierwszym buildem: później zmiana oznacza nową aplikację na telefonach.
+- APK łączy się z projektem, którego adres wpiszesz w zmiennych, czyli na razie z SIT1-Dev. Projekt `sit1-prod` trzeba założyć przed pilotażem (SPRINT_C, „Do ustalenia”).
+- Po buildzie: scenariusze S1–S5 na telefonie z Androidem i na emulatorze, przypomnienie także po restarcie telefonu, oraz test szybkości z [docs/TEST_WYDAJNOSCI.md](docs/TEST_WYDAJNOSCI.md).
 
 ---
 
@@ -75,15 +114,17 @@ app/
   goal/new.tsx             10 Nowy cel
   goal/[id]/index.tsx      09 Szczegóły celu
   goal/[id]/edit.tsx       10c Edycja celu
-  history.tsx              13 Historia: kalendarz ✓ / ✕
-  help.tsx                 16 Jak działa wskaźnik
+  history.tsx              13 Historia: kalendarz ✓ / ✕ (F17)
+  help.tsx                 16 Jak liczymy postęp
 src/
   domain/                  czyste funkcje TS, zero importów RN i Supabase
   logic/                   hooki koordynujące
   data/                    repozytoria supabase-js, TanStack Query, NotificationService
   ui/                      komponenty, ThemeContext, strings.pl.ts (słownik NF12)
-supabase/migrations/       schemat, RLS, wyzwalacze, funkcje get_goals_summary / get_daily_done_days
-supabase/functions/delete-account/
+supabase/migrations/       schemat, RLS, wyzwalacze, funkcje get_goals_summary / get_daily_done_days / get_period_summary
+supabase/functions/delete-account/   usunięcie konta: index.ts, testy w index.test.ts
+supabase/demo-ola.sql, perf-100x100.sql   dane testowe (npm run seed, npm run seed:perf)
+docs/TEST_WYDAJNOSCI.md    procedura i wyniki testu szybkości NF07
 __tests__/
 ```
 
@@ -149,7 +190,15 @@ public.entries (id uuid PK, goal_id uuid, user_id uuid,
 ```
 
 - RLS: `user_id = auth.uid()` dla odczytu i zapisu.
-- Wskaźników i Kolorów **nie przechowujemy** – liczy je `src/domain` z liczników zwracanych przez `get_goals_summary(p_today)` i `get_daily_done_days()`.
+- Wskaźników i Kolorów **nie przechowujemy** – liczy je `src/domain` z liczników zwracanych przez `get_goals_summary(p_today)` i `get_daily_done_days()`. `get_goals_summary` zwraca też `known_days` (daty wpisów) dla celów, którym brakuje pominięć; brakujące doby wyznacza `brakujaceDoby`.
+- Statystyki (F16) liczy `get_period_summary(p_from, p_to)`: wykonania i pominięcia każdego celu w okresie. Granice tygodnia (od poniedziałku), miesiąca i roku wyznacza `src/domain/okres.ts`.
+- Nowa tabela wymaga w migracji jawnego `GRANT … TO authenticated`; bez niego API zwraca 42501.
+
+### Edge Function `delete-account` (F04)
+
+- Kogo usunąć, funkcja bierze wyłącznie ze sprawdzonego tokenu z nagłówka `Authorization`; żadnego id z treści żądania. Odpowiedzi: 200 usunięto, 401 zły token albo konta już nie ma, 500 błąd.
+- Klucz serwisowy czyta ze zmiennych, które Supabase ustawia funkcji sam: `SUPABASE_SECRET_KEYS` (klucz `default`), a w projektach na starszych kluczach `SUPABASE_SERVICE_ROLE_KEY`. Nie trzeba niczego dopisywać w sekretach.
+- Testy (Deno, bez prawdziwego Supabase): `cd supabase/functions/delete-account && npx deno test --allow-env`.
 
 ---
 
@@ -170,11 +219,27 @@ Konto Ola, `ola@przyklad.test`, od 14.10.2026. Cele: **ES** Nauka hiszpańskiego
 
 Te liczby są gotowymi przypadkami testowymi dla `src/domain`.
 
+`npm run seed` tworzy tylko stan A. Pozostałe stany (baza `sit1-dev` jest wspólna, więc uprzedź zespół):
+
+- **0:** załóż nowe konto w aplikacji.
+- **A0:** uruchom seed, a potem cofnij w aplikacji dzisiejsze zaliczenia hiszpańskiego i czytania.
+- **C:** w kopii `supabase/demo-ola.sql` zmień `DATE '2026-10-25'` na `DATE '2026-10-29'`, dopisz `25` do wykonań Treningu i Medytacji i uruchom kopię przez `npx supabase db query --remote --file <kopia>`. Trzy pominięte doby aplikacja dopisze sama przy uruchomieniu.
+
+---
+
+## Znane ograniczenia (stan z 22.12.2026)
+
+- Nie ma resetu hasła (F03, planowany na v1.1).
+- Nie ma paczki iOS (K-08): na iPhonie aplikacja działa przez Expo Go, a liquid glass widać od iOS 26.
+- Historia i słupki dni czytają najwyżej 1000 wpisów naraz, czyli ok. 30 celów na miesiąc.
+- Zapisy wymagają Internetu: nie ma kolejki offline (WO05), zostaje „Spróbuj ponownie”.
+- Prób na telefonie jeszcze nie było: S1–S5, przypomnienia po restarcie, usunięcie konta na dwóch kontach i NF07.
+
 ---
 
 ## Zasady pracy
 
-- `main` zawsze działa; gałęzie `feature/<nazwa>`; PR z jedną recenzją (zastępca obszaru, WPP tab. 15).
+- `main` zawsze działa; gałęzie `feature/<nazwa>` od `dev` i PR do `dev`, a po sprincie PR z `dev` do `main`; PR z jedną recenzją (zastępca obszaru, WPP tab. 15).
 - Conventional Commits, tagi SemVer, `CHANGELOG.md`.
 - Przed PR: `npm run lint && npm run typecheck && npm test`.
 - Etykiety tylko ze `strings.pl.ts`, kolory i rozmiary tylko z `ThemeContext` (system wizualny v2 z ICK zajęcia 5).

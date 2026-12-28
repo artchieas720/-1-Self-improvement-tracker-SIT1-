@@ -31,3 +31,8 @@ export function brakujaceDoby(
   }
   return wynik;
 }
+
+/** Cofnąć można tylko wpis z bieżącej doby lokalnej (F10 kryt. 2–3). */
+export function mozeCofnac(dzienWpisu: Doba, dzis: Doba): boolean {
+  return dzienWpisu === dzis;
+}
