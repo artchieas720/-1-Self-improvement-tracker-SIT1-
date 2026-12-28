@@ -27,7 +27,7 @@ export function TextField({ label, error, style, prawo, onFocus, onBlur, ...rest
           backgroundColor: color.surface,
           borderRadius: space.m,
           borderWidth: 2,
-          borderColor: error ? color.error : fokus ? color.text : color.surface,
+          borderColor: error ? color.error : fokus ? color.fokus : color.surface,
         }}
       >
         <View style={{ flex: 1, gap: 2 }}>

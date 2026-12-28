@@ -47,6 +47,11 @@ it('tekst na kartach, chipach i przyciskach', () => {
   expect(kontrast(color.inicjaly, color.inicjalyBg)).toBeGreaterThanOrEqual(4.5);
 });
 
+it('obrys fokusu widać na karcie i na tle S0 (≥ 3:1)', () => {
+  for (const tlo of [color.surface, TLO])
+    expect(kontrast(color.fokus, tlo)).toBeGreaterThanOrEqual(3);
+});
+
 it('błędy i linki na ekranach logowania (tło S0)', () => {
   for (const c of [color.textSecondary, color.error, color.link])
     expect(kontrast(c, TLO)).toBeGreaterThanOrEqual(4.5);
